@@ -59,4 +59,10 @@
     min-width: 0;
     overflow: hidden;
   }
+  .workspace-demo :global(.beancount-identifier),
+  .workspace-demo
+    :global([data-language="beancount"] .cm-lineNumbers .cm-activeLineGutter) {
+    color: var(--foreground);
+    font-weight: 600;
+  }
 </style>

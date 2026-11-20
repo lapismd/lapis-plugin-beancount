@@ -12,6 +12,7 @@ assert.equal(spec.length, [...summary.matchAll(/^\s*- \[/gm)].length);
 assert.deepEqual(shell.map(({ name }) => name).sort(), [
   "Compact dark workspace",
   "Edit and reopen",
+  "Open a Beancount file",
   "Revision conflict",
 ]);
 console.log(

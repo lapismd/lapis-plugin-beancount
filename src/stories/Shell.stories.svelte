@@ -3,9 +3,13 @@
   import { expect, userEvent, waitFor, within } from "storybook/test";
   import { syntaxTree } from "@codemirror/language";
   import { EditorView } from "@codemirror/view";
-  import { BEANCOUNT_VIEW_TYPE } from "../lib";
+  import { SourceTextFileView } from "@lapis-notes/api";
+  import {
+    BEANCOUNT_SOURCE_VIEW_TYPE,
+    BEANCOUNT_STUDIO_VIEW_TYPE,
+  } from "../lib";
   import { ledgerPath, openingLedger } from "./ledger-fixture";
-  import { openLedgerLeaf, storyApps } from "./workspace-demo";
+  import { openStudioLeaf, storyApps } from "./workspace-demo";
   import WorkspaceDemo from "./WorkspaceDemo.svelte";
 
   const { Story } = defineMeta({
@@ -16,7 +20,7 @@
       docs: {
         description: {
           component:
-            "Beancount Studio dashboard and Lapis ledger editor in a real, disposable Lapis workspace.",
+            "The full Beancount Studio application and a separate Beancount file editor in a disposable Lapis workspace.",
         },
       },
     },
@@ -29,14 +33,30 @@
     .replace("50 GBP", "85 GBP")
     .replace("-50 GBP", "-85 GBP");
 
-  async function openEditor(canvasElement: HTMLElement) {
-    await userEvent.click(
-      within(canvasElement).getByRole("button", { name: "Ledger source" }),
+  async function openStudioRoute(canvasElement: HTMLElement, name: string) {
+    const studio = within(
+      within(canvasElement).getByTestId("beancount-application"),
     );
-    return waitFor(() => {
-      const content = canvasElement.querySelector<HTMLElement>(".cm-content");
-      if (!content) throw new Error("Lapis ledger editor did not mount.");
-      return content;
+    // Let Studio's ResizeObserver settle before deciding whether to open its sidebar.
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+    if (!studio.queryByRole("button", { name })) {
+      const navigation = studio.getByRole("navigation", {
+        name: "Application navigation",
+      });
+      const toggle = within(navigation).queryByRole("button", {
+        name: /^(Open|Expand) left sidebar$/,
+      });
+      if (toggle) await userEvent.click(toggle);
+    }
+    await userEvent.click(await studio.findByRole("button", { name }));
+  }
+
+  async function openEditor(canvasElement: HTMLElement) {
+    await openStudioRoute(canvasElement, "Editor");
+    return within(canvasElement).findByRole("textbox", {
+      name: "Beancount source",
     });
   }
 
@@ -62,7 +82,7 @@
       heading.closest('[data-ui-component="lapis-workspace-shell"]'),
     ).not.toBeNull();
     await expect(app.workspace.activeLeaf?.view.getViewType()).toBe(
-      BEANCOUNT_VIEW_TYPE,
+      BEANCOUNT_STUDIO_VIEW_TYPE,
     );
     const summary = () =>
       within(canvas.getByRole("region", { name: "Period summary" }));
@@ -82,29 +102,31 @@
     await expect(await canvas.findByText("Ledger saved.")).toBeVisible();
     const file = app.vault.getFileByPath(ledgerPath)!;
     await expect(await app.vault.read(file)).toBe(editedLedger);
-    await userEvent.click(canvas.getByRole("button", { name: "Dashboard" }));
+    await openStudioRoute(canvasElement, "Dashboard");
     await expect(summary().getByText("75.00 GBP")).toBeVisible();
 
     await userEvent.click(
       canvas.getByRole("button", { name: "Close Beancount" }),
     );
     await waitFor(() =>
-      expect(app.workspace.getLeavesOfType(BEANCOUNT_VIEW_TYPE)).toHaveLength(
-        0,
-      ),
+      expect(
+        app.workspace.getLeavesOfType(BEANCOUNT_STUDIO_VIEW_TYPE),
+      ).toHaveLength(0),
     );
     await waitFor(() =>
       expect(
         canvas.queryByRole("heading", { name: "Financial dashboard" }),
       ).toBeNull(),
     );
-    await openLedgerLeaf(app);
+    await openStudioLeaf(app);
     await canvas.findByRole("heading", { name: "Financial dashboard" });
     await expect(summary().getByText("75.00 GBP")).toBeVisible();
     const reopened = await openEditor(canvasElement);
     await expect(EditorView.findFromDOM(reopened)?.state.doc.toString()).toBe(
       editedLedger,
     );
+    await openStudioRoute(canvasElement, "Dashboard");
+    await expect(summary().getByText("75.00 GBP")).toBeVisible();
   }}
 />
 
@@ -128,6 +150,60 @@
     ).toBeVisible();
     await expect(cm.state.doc.toString()).toBe(editedLedger);
     await expect(await app.vault.read(file)).toBe(conflictingLedger);
+    await openStudioRoute(canvasElement, "Dashboard");
+    await expect(
+      await canvas.findByRole("heading", {
+        name: "Financial dashboard",
+      }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Open a Beancount file"
+  play={async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole("heading", { name: "Financial dashboard" });
+    const app = appFor(canvasElement);
+    const studio = app.workspace.activeLeaf!;
+    await openStudioRoute(canvasElement, "Journal");
+    const journal = await canvas.findByRole("region", { name: "Journal" });
+    await expect(
+      within(journal).getByRole("button", { name: "Open Groceries" }),
+    ).toBeVisible();
+    await openStudioRoute(canvasElement, "Project settings");
+    await openStudioRoute(canvasElement, "Accounts");
+    await expect(
+      await canvas.findByRole("region", { name: "Linked Accounts" }),
+    ).toBeVisible();
+
+    const file = app.vault.getFileByPath(ledgerPath)!;
+    await app.openFile(file);
+    const fileView = app.workspace.activeLeaf?.view;
+    if (!(fileView instanceof SourceTextFileView))
+      throw new Error("Lapis did not open the registered source file view.");
+    await expect(fileView.getViewType()).toBe(BEANCOUNT_SOURCE_VIEW_TYPE);
+    await expect(studio.view.getViewType()).toBe(BEANCOUNT_STUDIO_VIEW_TYPE);
+    await expect(
+      app.workspace.getLeavesOfType(BEANCOUNT_STUDIO_VIEW_TYPE),
+    ).toContain(studio);
+    const editor = await canvas.findByRole("textbox", {
+      name: "Beancount source",
+    });
+    const cm = EditorView.findFromDOM(editor);
+    if (!cm)
+      throw new Error(
+        "The file editor does not share the host CodeMirror runtime.",
+      );
+    await expect(cm.state.doc.toString()).toBe(openingLedger);
+    await expect(syntaxTree(cm.state).toString()).toContain("Transaction");
+    await userEvent.click(editor);
+    const modifier = navigator.platform.includes("Mac") ? "Meta" : "Control";
+    await userEvent.keyboard(`{${modifier}>}a{/${modifier}}`);
+    await userEvent.paste(editedLedger);
+    await expect(fileView.getViewData()).toBe(editedLedger);
+    await fileView.save();
+    await expect(await app.vault.read(file)).toBe(editedLedger);
   }}
 />
 
@@ -145,7 +221,7 @@
       name: "Financial dashboard",
     });
     await expect(heading).toBeVisible();
-    const surface = canvas.getByRole("region", { name: "Beancount Studio" });
+    const surface = canvas.getByTestId("beancount-application");
     await expect(
       canvasElement.ownerDocument.documentElement.classList.contains("dark"),
     ).toBe(true);

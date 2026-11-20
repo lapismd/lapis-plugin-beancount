@@ -3,24 +3,26 @@ import {
   MemoryAppDatabase,
   MemoryVaultAdapter,
   Plugin,
+  SourceTextFileView,
   View,
   type WorkspaceLeaf,
 } from "@lapis-notes/api";
 import { markupEditor } from "@lapis-notes/api/editor";
 import { beanCount } from "@beancount-js/codemirror-lang-beancount";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { EditorView } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { mount, unmount } from "svelte";
 import manifest from "../../manifest.json";
-import { BEANCOUNT_VIEW_TYPE } from "../lib";
+import { BEANCOUNT_SOURCE_VIEW_TYPE, BEANCOUNT_STUDIO_VIEW_TYPE } from "../lib";
 import { fixtureDate, ledgerPath, openingLedger } from "./ledger-fixture";
 import StudioLeaf from "./StudioLeaf.svelte";
 
-class PreviewView extends View {
+class StudioView extends View {
   private component?: ReturnType<typeof mount>;
 
   getViewType() {
-    return BEANCOUNT_VIEW_TYPE;
+    return BEANCOUNT_STUDIO_VIEW_TYPE;
   }
   getDisplayText() {
     return "Beancount";
@@ -53,9 +55,23 @@ class StoryBeancountPlugin extends Plugin {
 
   onload() {
     this.registerView(
-      BEANCOUNT_VIEW_TYPE,
-      (leaf: WorkspaceLeaf) => new PreviewView(leaf),
+      BEANCOUNT_STUDIO_VIEW_TYPE,
+      (leaf: WorkspaceLeaf) => new StudioView(leaf),
     );
+    this.registerView(
+      BEANCOUNT_SOURCE_VIEW_TYPE,
+      (leaf) =>
+        new SourceTextFileView(leaf, BEANCOUNT_SOURCE_VIEW_TYPE, "beancount"),
+      { kind: "file" },
+    );
+    this.registerEditorView({
+      id: BEANCOUNT_SOURCE_VIEW_TYPE,
+      viewType: BEANCOUNT_SOURCE_VIEW_TYPE,
+      label: "Beancount source",
+      filenamePatterns: ["*.beancount"],
+      priority: "exclusive",
+    });
+    this.registerExtensions(["beancount"], BEANCOUNT_SOURCE_VIEW_TYPE);
     this.registerEditorExtension(() => {
       const language = beanCount();
       const identifiers = HighlightStyle.define(
@@ -64,16 +80,17 @@ class StoryBeancountPlugin extends Plugin {
       );
       return markupEditor(
         { app: this.app, language: "beancount" },
+        EditorView.contentAttributes.of({ "aria-label": "Beancount source" }),
         language,
         syntaxHighlighting(identifiers),
       );
-    }, BEANCOUNT_VIEW_TYPE);
+    }, BEANCOUNT_SOURCE_VIEW_TYPE);
   }
 }
 
-export async function openLedgerLeaf(app: App) {
+export async function openStudioLeaf(app: App) {
   const leaf = app.workspace.getLeaf(false);
-  await leaf.setViewState({ type: BEANCOUNT_VIEW_TYPE, active: true });
+  await leaf.setViewState({ type: BEANCOUNT_STUDIO_VIEW_TYPE, active: true });
   return leaf;
 }
 
@@ -99,7 +116,7 @@ export async function bootWorkspace() {
   });
   const dispose = async () => {
     try {
-      const plugin = app.plugins.plugins.get(BEANCOUNT_VIEW_TYPE);
+      const plugin = app.plugins.plugins.get(manifest.id);
       await plugin?.disable();
     } finally {
       try {
@@ -125,7 +142,7 @@ export async function bootWorkspace() {
       optionalCorePlugins: "configured",
     });
     await app.workspace.loadLayout();
-    await openLedgerLeaf(app);
+    await openStudioLeaf(app);
     return { app, dispose };
   } catch (error) {
     await dispose();

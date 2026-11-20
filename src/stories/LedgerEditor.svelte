@@ -4,7 +4,7 @@
   import { Button } from "@lapismd/design-core/shadcn/button";
   import type { EmbeddedLedgerSource } from "@beancount-js/ui/embedded";
   import { onDestroy, tick, untrack } from "svelte";
-  import { BEANCOUNT_VIEW_TYPE } from "../lib";
+  import { BEANCOUNT_SOURCE_VIEW_TYPE } from "../lib";
 
   let {
     app,
@@ -27,8 +27,17 @@
   let pending = $state(false);
   let error = $state("");
   let status = $state("");
+  const line = $derived(source.line);
 
   onDestroy(() => editor.destroy());
+
+  $effect(() => {
+    if (line && Number.isInteger(line) && line > 0) {
+      untrack(() =>
+        editor.setCursor(Math.min(line, editor.lineCount()) - 1, 0),
+      );
+    }
+  });
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
@@ -64,7 +73,8 @@
     {app}
     {leaf}
     {editor}
-    viewType={BEANCOUNT_VIEW_TYPE}
+    viewType={BEANCOUNT_SOURCE_VIEW_TYPE}
+    fallbackLanguage="beancount"
     sourcePath={source.path}
   />
 </form>
@@ -90,9 +100,5 @@
   }
   .message:empty {
     display: none;
-  }
-  form :global(.beancount-identifier) {
-    color: var(--foreground);
-    font-weight: 600;
   }
 </style>

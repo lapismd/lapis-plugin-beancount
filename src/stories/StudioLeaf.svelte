@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { WorkspaceLeaf } from "@lapis-notes/api";
   import { createBeancountController } from "@beancount-js/ui/controller";
-  import { BeancountWorkspaceSurface } from "@beancount-js/ui/embedded";
+  import { BeancountApplication } from "@beancount-js/ui/embedded";
   import "@beancount-js/ui/embedded.css";
   import { DateTime } from "luxon";
   import { onDestroy, untrack } from "svelte";
@@ -19,8 +19,8 @@
   onDestroy(() => controller.dispose());
 </script>
 
-<BeancountWorkspaceSurface {controller}>
-  {#snippet editor(source)}
+<BeancountApplication {controller} embedded>
+  {#snippet ledgerEditor(source)}
     <LedgerEditor {app} {leaf} {source} />
   {/snippet}
-</BeancountWorkspaceSurface>
+</BeancountApplication>

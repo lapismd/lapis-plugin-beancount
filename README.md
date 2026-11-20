@@ -1,6 +1,8 @@
 # Lapis Notes Beancount plugin
 
-A local preview of Beancount Studio inside the Lapis Notes workspace.
+A local preview that mounts the full Beancount Studio application in a Lapis
+Notes workspace tab. Opening a `.beancount` file in the workspace opens a
+separate Lapis source editor with Beancount syntax highlighting.
 
 The [specification](spec/src/plugins/beancount/index.md) covers the plugin contract. The [implementation plan](spec/src/plugins/beancount/implementation-plan.md) describes the preview, vault integration, and distribution milestones.
 
