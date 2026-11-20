@@ -4,12 +4,14 @@
   import { syntaxTree } from "@codemirror/language";
   import { EditorView } from "@codemirror/view";
   import { SourceTextFileView } from "@lapis-notes/api";
+  import { getWorkspaceHostBinding } from "@lapis-notes/api/workspace-host";
   import {
+    BEANCOUNT_SIDEBAR_VIEW_TYPE,
     BEANCOUNT_SOURCE_VIEW_TYPE,
     BEANCOUNT_STUDIO_VIEW_TYPE,
   } from "../lib";
   import { ledgerPath, openingLedger } from "./ledger-fixture";
-  import { openStudioLeaf, storyApps } from "./workspace-demo";
+  import { storyApps } from "./workspace-demo";
   import WorkspaceDemo from "./WorkspaceDemo.svelte";
 
   const { Story } = defineMeta({
@@ -66,6 +68,32 @@
     });
   }
 
+  async function useAccountPicker(editor: HTMLElement, view: EditorView) {
+    const source = view.state.doc.toString();
+    const account = "Expenses:Groceries";
+    const from = source.lastIndexOf(account);
+    const editorDom = within(view.dom);
+    await waitFor(() =>
+      expect(view.dom.querySelector(".cm-beancount-ruler")).toBeVisible(),
+    );
+    view.dispatch({ selection: { anchor: from + account.length } });
+    const picker = await editorDom.findByRole("button", {
+      name: /^Account: Expenses:Groceries/,
+    });
+    await userEvent.click(picker);
+    const menu = within(editor.ownerDocument.body);
+    await userEvent.click(
+      await menu.findByRole("option", {
+        name: /^Assets:Current$/,
+      }),
+    );
+    await expect(view.state.doc.toString()).toBe(
+      source.slice(0, from) +
+        "Assets:Current" +
+        source.slice(from + account.length),
+    );
+  }
+
   function appFor(canvasElement: HTMLElement) {
     const root = canvasElement.querySelector<HTMLElement>(
       "[data-beancount-story]",
@@ -102,6 +130,15 @@
     });
     const app = appFor(canvasElement);
     await expectFullViewport(canvasElement);
+    const ledgerSidebar = await canvas.findByRole("region", {
+      name: "Beancount ledger",
+    });
+    await expect(
+      ledgerSidebar.closest('[data-app-shell-sidebar="left"]'),
+    ).not.toBeNull();
+    await expect(
+      app.workspace.getLeavesOfType(BEANCOUNT_SIDEBAR_VIEW_TYPE),
+    ).toHaveLength(1);
     await expect(
       heading.closest('[data-ui-component="lapis-workspace-shell"]'),
     ).not.toBeNull();
@@ -111,11 +148,22 @@
     const summary = () =>
       within(canvas.getByRole("region", { name: "Period summary" }));
     await expect(summary().getByText("50.00 GBP")).toBeVisible();
+    await userEvent.click(
+      within(ledgerSidebar).getByRole("button", { name: "Journal" }),
+    );
+    await expect(
+      await canvas.findByRole("region", { name: "Journal" }),
+    ).toBeVisible();
+    await userEvent.click(
+      within(ledgerSidebar).getByRole("button", { name: "Dashboard" }),
+    );
+    await expect(summary().getByText("50.00 GBP")).toBeVisible();
 
     const editorContent = await openEditor(canvasElement);
     const cm = EditorView.findFromDOM(editorContent);
     await expect(cm).toBeTruthy();
     await expect(syntaxTree(cm!.state).toString()).toContain("Transaction");
+    await useAccountPicker(editorContent, cm!);
     await userEvent.click(editorContent);
     const modifier = navigator.platform.includes("Mac") ? "Meta" : "Control";
     await userEvent.keyboard(`{${modifier}>}a{/${modifier}}`);
@@ -142,7 +190,9 @@
         canvas.queryByRole("heading", { name: "Financial dashboard" }),
       ).toBeNull(),
     );
-    await openStudioLeaf(app);
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Open Beancount Studio" }),
+    );
     await canvas.findByRole("heading", { name: "Financial dashboard" });
     await expect(summary().getByText("75.00 GBP")).toBeVisible();
     const reopened = await openEditor(canvasElement);
@@ -221,6 +271,7 @@
       );
     await expect(cm.state.doc.toString()).toBe(openingLedger);
     await expect(syntaxTree(cm.state).toString()).toContain("Transaction");
+    await useAccountPicker(editor, cm);
     await userEvent.click(editor);
     const modifier = navigator.platform.includes("Mac") ? "Meta" : "Control";
     await userEvent.keyboard(`{${modifier}>}a{/${modifier}}`);
@@ -228,6 +279,25 @@
     await expect(fileView.getViewData()).toBe(editedLedger);
     await fileView.save();
     await expect(await app.vault.read(file)).toBe(editedLedger);
+    const sidebar = within(
+      await canvas.findByRole("region", { name: "Beancount ledger" }),
+    );
+    await userEvent.click(
+      sidebar.getByRole("button", { name: "Back to ledger navigation" }),
+    );
+    await userEvent.click(sidebar.getByRole("button", { name: "Dashboard" }));
+    await expect(
+      await canvas.findByRole("heading", { name: "Financial dashboard" }),
+    ).toBeVisible();
+    await expect(
+      app.workspace.getLeavesOfType(BEANCOUNT_SOURCE_VIEW_TYPE),
+    ).toHaveLength(1);
+    await app.openFile(file);
+    await expect(
+      await canvas.findByRole("textbox", {
+        name: "Beancount source",
+      }),
+    ).toBeVisible();
   }}
 />
 
@@ -256,6 +326,18 @@
     await expect(surface.scrollWidth).toBeLessThanOrEqual(
       surface.clientWidth + 1,
     );
+    const { mobileNavigation } = getWorkspaceHostBinding(
+      appFor(canvasElement).workspace,
+    ).controller.renderer;
+    mobileNavigation.openSidebar("left");
+    const sidebar = within(
+      await canvas.findByRole("region", { name: "Beancount ledger" }),
+    );
+    await userEvent.click(sidebar.getByRole("button", { name: "Journal" }));
+    await waitFor(() => expect(mobileNavigation.reveal).toBe("center"));
+    await expect(
+      await canvas.findByRole("region", { name: "Journal" }),
+    ).toBeVisible();
     await expect(await openEditor(canvasElement)).toBeVisible();
   }}
 />

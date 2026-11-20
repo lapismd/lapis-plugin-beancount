@@ -1,7 +1,16 @@
+import { hostSingletons } from "./singletons.ts";
+
 export const optimizePreviewDependencies = {
   // Vite's dependency pre-bundler parses raw rune modules before their
   // TypeScript transform. Use the ordinary Svelte pipeline for source exports.
-  exclude: ["@beancount-js/ui"],
+  // Keep everything that constructs an editor extension on the same module
+  // graph as the host, including through dependency optimization.
+  exclude: [
+    "@beancount-js/ui",
+    ...hostSingletons.filter(
+      (name) => name.startsWith("@codemirror/") || name.startsWith("@lezer/"),
+    ),
+  ],
   // Pre-bundle the plain JavaScript dependencies that need CommonJS interop.
   include: [
     "@beancount-js/ui > ajv",

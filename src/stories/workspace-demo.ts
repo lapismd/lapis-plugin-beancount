@@ -8,18 +8,40 @@ import {
   type WorkspaceLeaf,
 } from "@lapis-notes/api";
 import { markupEditor } from "@lapis-notes/api/editor";
+import { getWorkspaceHostBinding } from "@lapis-notes/api/workspace-host";
+import {
+  createBeancountController,
+  type BeancountController,
+} from "@beancount-js/ui/controller";
+import { createLedgerEditorExtensions } from "@beancount-js/ui/embedded";
 import { beanCount } from "@beancount-js/codemirror-lang-beancount";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { EditorView } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
+import { DateTime } from "luxon";
 import { mount, unmount } from "svelte";
+import { writable, type Writable } from "svelte/store";
 import manifest from "../../manifest.json";
-import { BEANCOUNT_SOURCE_VIEW_TYPE, BEANCOUNT_STUDIO_VIEW_TYPE } from "../lib";
+import {
+  BEANCOUNT_SIDEBAR_VIEW_TYPE,
+  BEANCOUNT_SOURCE_VIEW_TYPE,
+  BEANCOUNT_STUDIO_VIEW_TYPE,
+} from "../lib";
 import { fixtureDate, ledgerPath, openingLedger } from "./ledger-fixture";
+import LedgerSidebar from "./LedgerSidebar.svelte";
 import StudioLeaf from "./StudioLeaf.svelte";
+import { createFixtureSource } from "./vault-source";
 
 class StudioView extends View {
   private component?: ReturnType<typeof mount>;
+  private controller?: BeancountController;
+
+  constructor(
+    leaf: WorkspaceLeaf,
+    private readonly studio: Writable<BeancountController | undefined>,
+  ) {
+    super(leaf);
+  }
 
   getViewType() {
     return BEANCOUNT_STUDIO_VIEW_TYPE;
@@ -36,19 +58,78 @@ class StudioView extends View {
   onload() {
     this.containerEl.style.cssText +=
       ";display:flex;width:100%;height:100%;min-height:0;overflow:hidden";
+    const controller = createBeancountController({
+      source: createFixtureSource(this.app.vault),
+      clock: () => DateTime.fromISO(fixtureDate, { zone: "utc" }),
+      initialRoute: "/dashboard",
+    });
+    this.controller = controller;
     this.component = mount(StudioLeaf, {
       target: this.containerEl,
-      props: { leaf: this.leaf },
+      props: { leaf: this.leaf, controller },
+    });
+    this.studio.set(controller);
+  }
+
+  async onunload() {
+    const { component, controller } = this;
+    this.component = undefined;
+    this.controller = undefined;
+    this.studio.update((current) =>
+      current === controller ? undefined : current,
+    );
+    try {
+      if (component) await unmount(component);
+    } finally {
+      controller?.dispose();
+    }
+  }
+}
+
+class LedgerSidebarView extends View {
+  private component?: ReturnType<typeof mount>;
+
+  constructor(
+    leaf: WorkspaceLeaf,
+    private readonly studio: Writable<BeancountController | undefined>,
+  ) {
+    super(leaf);
+  }
+
+  getViewType() {
+    return BEANCOUNT_SIDEBAR_VIEW_TYPE;
+  }
+  getDisplayText() {
+    return "Beancount Ledger";
+  }
+  getIcon() {
+    return "book-open";
+  }
+  protected async onOpen() {}
+  protected async onClose() {}
+
+  onload() {
+    this.containerEl.style.cssText +=
+      ";height:100%;min-height:0;overflow:hidden";
+    this.component = mount(LedgerSidebar, {
+      target: this.containerEl,
+      props: {
+        studio: this.studio,
+        openStudio: () => void openStudioLeaf(this.app),
+      },
     });
   }
 
   async onunload() {
-    if (this.component) await unmount(this.component);
+    const component = this.component;
     this.component = undefined;
+    if (component) await unmount(component);
   }
 }
 
 class StoryBeancountPlugin extends Plugin {
+  private readonly studio = writable<BeancountController | undefined>();
+
   constructor(app: App) {
     super(app, manifest);
   }
@@ -56,7 +137,12 @@ class StoryBeancountPlugin extends Plugin {
   onload() {
     this.registerView(
       BEANCOUNT_STUDIO_VIEW_TYPE,
-      (leaf: WorkspaceLeaf) => new StudioView(leaf),
+      (leaf) => new StudioView(leaf, this.studio),
+    );
+    this.registerSidebarView(
+      BEANCOUNT_SIDEBAR_VIEW_TYPE,
+      (leaf) => new LedgerSidebarView(leaf, this.studio),
+      { side: "left", title: "Beancount Ledger", icon: "book-open" },
     );
     this.registerView(
       BEANCOUNT_SOURCE_VIEW_TYPE,
@@ -83,14 +169,28 @@ class StoryBeancountPlugin extends Plugin {
         EditorView.contentAttributes.of({ "aria-label": "Beancount source" }),
         language,
         syntaxHighlighting(identifiers),
+        createLedgerEditorExtensions(),
       );
     }, BEANCOUNT_SOURCE_VIEW_TYPE);
   }
 }
 
-export async function openStudioLeaf(app: App) {
-  const leaf = app.workspace.getLeaf(false);
-  await leaf.setViewState({ type: BEANCOUNT_STUDIO_VIEW_TYPE, active: true });
+async function openStudioLeaf(app: App) {
+  const { workspace } = app;
+  const existing = workspace.getLeavesOfType(BEANCOUNT_STUDIO_VIEW_TYPE)[0];
+  const active = workspace.activeRootLeaf;
+  const leaf =
+    existing ??
+    (active?.view.getViewType() === "empty"
+      ? active
+      : workspace.getLeaf("tab"));
+  if (!existing) {
+    await leaf.setViewState({ type: BEANCOUNT_STUDIO_VIEW_TYPE, active: true });
+  }
+  workspace.activateLeaf(leaf);
+  await workspace.revealLeaf(leaf);
+  const { renderer } = getWorkspaceHostBinding(workspace).controller;
+  if (renderer.displayMode === "mobile") renderer.mobileNavigation.openEditor();
   return leaf;
 }
 
@@ -142,6 +242,9 @@ export async function bootWorkspace() {
       optionalCorePlugins: "configured",
     });
     await app.workspace.loadLayout();
+    const sidebar = app.workspace.ensureSideLeaf(BEANCOUNT_SIDEBAR_VIEW_TYPE);
+    await sidebar.setViewState({ type: BEANCOUNT_SIDEBAR_VIEW_TYPE });
+    await app.workspace.revealLeaf(sidebar);
     await openStudioLeaf(app);
     return { app, dispose };
   } catch (error) {
