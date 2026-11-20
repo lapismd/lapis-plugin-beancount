@@ -2,6 +2,7 @@ import type { Preview } from "@storybook/svelte-vite";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/source-code-pro";
 import "@lapismd/design-core/storybook.css";
+import { syncCatalogStoryLayout } from "@lapismd/design-core/storybook/catalog-layout";
 import "@lapismd/design-core/themes/lapis.css";
 import "@lapis-notes/ui/theme.css";
 
@@ -22,7 +23,9 @@ const preview: Preview = {
     },
   },
   decorators: [
-    (story, { globals }) => {
+    (story, context) => {
+      const { globals } = context;
+      syncCatalogStoryLayout(document, context);
       document.documentElement.setAttribute(
         "data-ui-theme",
         String(globals.theme ?? "lapis"),

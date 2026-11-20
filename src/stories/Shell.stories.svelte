@@ -17,6 +17,7 @@
     component: WorkspaceDemo,
     tags: ["autodocs", "visual-pending"],
     parameters: {
+      catalogLayout: "full-viewport",
       docs: {
         description: {
           component:
@@ -73,6 +74,23 @@
     if (!app) throw new Error("Lapis workspace did not start.");
     return app;
   }
+
+  async function expectFullViewport(canvasElement: HTMLElement) {
+    const { body, defaultView } = canvasElement.ownerDocument;
+    await expect(body).toHaveAttribute("data-ui-catalog-full-viewport");
+    const root = canvasElement.closest("#storybook-root");
+    if (!root || !body.classList.contains("sb-main-fullscreen")) return;
+    const workspace = canvasElement.querySelector(
+      '[data-ui-component="lapis-workspace-shell"]',
+    );
+    if (!workspace || !defaultView)
+      throw new Error("Lapis shell did not mount.");
+    const { x, y, width, height } = workspace.getBoundingClientRect();
+    await expect(x).toBe(0);
+    await expect(y).toBe(0);
+    await expect(width).toBeCloseTo(defaultView.innerWidth, 0);
+    await expect(height).toBeCloseTo(defaultView.innerHeight, 0);
+  }
 </script>
 
 <Story
@@ -83,6 +101,7 @@
       name: "Financial dashboard",
     });
     const app = appFor(canvasElement);
+    await expectFullViewport(canvasElement);
     await expect(
       heading.closest('[data-ui-component="lapis-workspace-shell"]'),
     ).not.toBeNull();
@@ -226,6 +245,7 @@
       name: "Financial dashboard",
     });
     await expect(heading).toBeVisible();
+    await expectFullViewport(canvasElement);
     const surface = canvas.getByTestId("beancount-application");
     await expect(
       canvasElement.ownerDocument.documentElement.classList.contains("dark"),
