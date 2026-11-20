@@ -37,18 +37,23 @@
     const studio = within(
       within(canvasElement).getByTestId("beancount-application"),
     );
-    // Let Studio's ResizeObserver settle before deciding whether to open its sidebar.
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    const navigation = studio.getByRole("navigation", {
+      name: "Application navigation",
     });
-    if (!studio.queryByRole("button", { name })) {
-      const navigation = studio.getByRole("navigation", {
-        name: "Application navigation",
-      });
+    // A width change can replace the mobile sidebar with the collapsed desktop rail.
+    for (
+      let attempt = 0;
+      attempt < 2 && !studio.queryByRole("button", { name });
+      attempt++
+    ) {
       const toggle = within(navigation).queryByRole("button", {
         name: /^(Open|Expand) left sidebar$/,
       });
-      if (toggle) await userEvent.click(toggle);
+      if (!toggle) break;
+      await userEvent.click(toggle);
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
     }
     await userEvent.click(await studio.findByRole("button", { name }));
   }

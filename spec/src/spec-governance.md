@@ -3,6 +3,6 @@
 | ID | Requirement |
 | --- | --- |
 | LPB-SPEC-001 | The repository MUST keep canonical requirements in `spec/src` with one verification row per ID, ordered mdBook navigation, and a QMD search collection. |
-| LPB-SPEC-002 | Protected implementation and tooling changes MUST update their owning canonical specification in the same change. The catalog build MUST index the full Studio and file-opening interaction stories. Spec and quality checks MUST run the same App ownership audit. |
+| LPB-SPEC-002 | Protected implementation and tooling changes MUST update their owning canonical specification in the same change. The catalog build MUST index the full Studio and file-opening interaction stories. The built preview MUST run these stories with the same fixture behavior as the browser test lane. Spec and quality checks MUST run the same App ownership audit. |
 | LPB-SPEC-003 | Storybook MUST mirror canonical chapters as ordered metadata-only MDX pages. |
 | LPB-SPEC-004 | GitHub MUST enforce spec, quality, unit, package, static build, and browser checks before merging. Pages and release workflows MUST follow the Lapis conventions and wait for distribution clearance. |
