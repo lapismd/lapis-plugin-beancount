@@ -63,9 +63,29 @@
 
   async function openEditor(canvasElement: HTMLElement) {
     await openStudioRoute(canvasElement, "Editor");
-    return within(canvasElement).findByRole("textbox", {
+    const studio = within(
+      within(canvasElement).getByTestId("beancount-application"),
+    );
+    const editor = await studio.findByRole("textbox", {
       name: "Beancount source",
     });
+    const history = within(
+      studio.getByRole("navigation", { name: "Application navigation" }),
+    );
+    await expect(history.getByText(ledgerPath)).toBeVisible();
+    const save = await studio.findByRole("button", { name: "Save ledger" });
+    await expect(
+      save.closest('header[aria-label="Page toolbar"]'),
+    ).not.toBeNull();
+    await expect(save.textContent?.trim()).toBe("");
+    const body = within(
+      studio.getByRole("region", { name: "Ledger source editor" }),
+    );
+    await expect(body.queryByText(ledgerPath)).toBeNull();
+    await expect(
+      body.queryByRole("button", { name: "Save ledger" }),
+    ).toBeNull();
+    return editor;
   }
 
   async function useAccountPicker(editor: HTMLElement, view: EditorView) {
@@ -76,17 +96,47 @@
     await waitFor(() =>
       expect(view.dom.querySelector(".cm-beancount-ruler")).toBeVisible(),
     );
-    view.dispatch({ selection: { anchor: from + account.length } });
-    const picker = await editorDom.findByRole("button", {
-      name: /^Account: Expenses:Groceries/,
+    const picker = (
+      await editorDom.findAllByRole("button", {
+        name: /^Edit account: Expenses:Groceries/,
+      })
+    ).at(-1)!;
+    await expect(view.state.selection.main.head).toBeLessThan(from);
+    await expect(
+      picker
+        .closest("[data-inline-account]")
+        ?.querySelector(".cm-inline-account__pencil svg"),
+    ).toBeVisible();
+    picker.scrollIntoView({ block: "nearest", inline: "nearest" });
+    await waitFor(() => {
+      const { x, y, width, height } = picker.getBoundingClientRect();
+      expect(width).toBeGreaterThanOrEqual(24);
+      expect(height).toBeGreaterThanOrEqual(24);
+      for (const offset of [2, width / 2, width - 2]) {
+        expect(
+          picker.contains(
+            editor.ownerDocument.elementFromPoint(x + offset, y + height / 2),
+          ),
+        ).toBe(true);
+      }
     });
-    await userEvent.click(picker);
+    if (import.meta.env.MODE === "test") {
+      const { page } = await import("vitest/browser");
+      await page.elementLocator(picker).click();
+    } else await userEvent.click(picker);
     const menu = within(editor.ownerDocument.body);
-    await userEvent.click(
-      await menu.findByRole("option", {
-        name: /^Assets:Current$/,
-      }),
-    );
+    const option = await menu.findByRole("option", {
+      name: /^Assets:Current$/,
+    });
+    await waitFor(() => {
+      const { x, y, width, height } = option.getBoundingClientRect();
+      expect(
+        option.contains(
+          editor.ownerDocument.elementFromPoint(x + width / 2, y + height / 2),
+        ),
+      ).toBe(true);
+    });
+    await userEvent.click(option);
     await expect(view.state.doc.toString()).toBe(
       source.slice(0, from) +
         "Assets:Current" +
@@ -133,6 +183,11 @@
     const ledgerSidebar = await canvas.findByRole("region", {
       name: "Beancount ledger",
     });
+    const sidebarTitle = getComputedStyle(
+      ledgerSidebar.querySelector("header")!,
+    );
+    await expect(sidebarTitle.paddingBlockStart).toBe("2px");
+    await expect(sidebarTitle.fontSize).toBe("12px");
     await expect(
       ledgerSidebar.closest('[data-app-shell-sidebar="left"]'),
     ).not.toBeNull();

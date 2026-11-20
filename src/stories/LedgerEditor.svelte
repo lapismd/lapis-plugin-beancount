@@ -1,7 +1,6 @@
 <script lang="ts">
   import { Editor, type App, type WorkspaceLeaf } from "@lapis-notes/api";
   import { EmbeddedEditorSurface } from "@lapis-notes/api/editor";
-  import { Button } from "@lapismd/design-core/shadcn/button";
   import type { EmbeddedLedgerSource } from "@beancount-js/ui/embedded";
   import { onDestroy, tick, untrack } from "svelte";
   import { BEANCOUNT_SOURCE_VIEW_TYPE } from "../lib";
@@ -39,8 +38,9 @@
     }
   });
 
-  async function save(event: SubmitEvent) {
-    event.preventDefault();
+  $effect(() => source.registerSaveAction(() => void save(), pending));
+
+  async function save() {
     if (pending) return;
     const value = editor.getValue();
     if (value === savedContents) return;
@@ -62,11 +62,7 @@
   }
 </script>
 
-<form onsubmit={save} aria-label="Ledger source editor">
-  <div class="toolbar">
-    <span>{source.path}</span>
-    <Button type="submit" size="sm" disabled={pending}>Save ledger</Button>
-  </div>
+<section class="ledger-editor" aria-label="Ledger source editor">
   {#if error}<p role="alert">{error}</p>{/if}
   <p class="message" role="status">{status}</p>
   <EmbeddedEditorSurface
@@ -77,22 +73,15 @@
     fallbackLanguage="beancount"
     sourcePath={source.path}
   />
-</form>
+</section>
 
 <style>
-  form {
+  .ledger-editor {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
     min-width: 0;
-  }
-  .toolbar {
-    display: flex;
-    padding: 0.5rem;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
   }
   p {
     margin: 0;
