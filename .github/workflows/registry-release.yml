@@ -1,0 +1,31 @@
+name: Registry release readiness
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  registry-readiness:
+    if: github.ref == 'refs/heads/main' && vars.REGISTRY_PUBLICATION_APPROVED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Require a publishable registry-only Studio dependency
+        run: |
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+            const studio = manifest.dependencies?.["@beancount-js/ui"];
+            if (manifest.private || !/^[~^]?\d+\.\d+\.\d+/.test(studio ?? "")) process.exit(1);
+            if (/file:|link:|workspace:/.test(readFileSync("pnpm-lock.yaml", "utf8"))) process.exit(1);
+          '
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies --ignore-pnpmfile
+      - run: pnpm build
+      - run: pnpm audit --prod
+      - run: pnpm pack --dry-run

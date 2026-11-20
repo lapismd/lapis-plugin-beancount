@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: beancount-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image-pin:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.pin.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pin
+        run: |
+          image="$(jq -er '.base | select(.digest | test("^sha256:[a-f0-9]{64}$")) | .image + "@" + .digest' .ci/images.json)"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+  studio-archives:
+    needs: image-pin
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.image-pin.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check approved Studio source
+        env:
+          APPROVED: ${{ vars.BEANCOUNT_PREVIEW_DISTRIBUTION_APPROVED }}
+          STUDIO_REVISION: ${{ vars.BEANCOUNT_STUDIO_REVISION }}
+        run: |
+          test "$APPROVED" = true
+          printf '%s\n' "$STUDIO_REVISION" | grep -Ex '[a-f0-9]{40}'
+      - uses: actions/checkout@v7
+        with:
+          repository: beancount-js/beancount
+          ref: ${{ vars.BEANCOUNT_STUDIO_REVISION }}
+          path: .local/studio-source
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - name: Build and pack the Studio dependency closure
+        run: |
+          pnpm --dir .local/studio-source install --frozen-lockfile --ignore-pnpmfile
+          pnpm archive:pack .local/studio-source
+      - uses: actions/upload-artifact@v7
+        with:
+          name: beancount-studio-archives
+          path: .local/archives
+          include-hidden-files: true
+          if-no-files-found: error
+
+  specification:
+    name: Specification
+    needs: image-pin
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.image-pin.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies --ignore-pnpmfile
+      - run: pnpm spec:check
+
+  preview:
+    needs: [image-pin, studio-archives]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: ${{ needs.image-pin.outputs.image }}
+      options: --init --shm-size=2g
+    env:
+      BEANCOUNT_PREVIEW_WORKER: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        lane:
+          - { name: Quality, command: check }
+          - { name: Unit tests, command: test }
+          - { name: Package, command: build }
+          - { name: Storybook static build, command: build-storybook }
+          - { name: Storybook interactions and accessibility, command: "test:storybook" }
+    name: ${{ matrix.lane.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: beancount-studio-archives
+          path: .local/archives
+      - name: Install the verified Studio archive graph
+        run: node scripts/install-studio.mjs "$(find .local/archives -name archives.json -print -quit)"
+      - if: matrix.lane.command == 'test:storybook'
+        run: pnpm exec playwright install chromium
+      - run: pnpm run "${{ matrix.lane.command }}"
+      - if: matrix.lane.command == 'build-storybook'
+        uses: actions/upload-artifact@v7
+        with:
+          name: beancount-storybook
+          path: storybook-static
+          if-no-files-found: error
+
+  validate:
+    name: Validation lanes
+    if: always()
+    needs: [specification, preview]
+    runs-on: ubuntu-latest
+    env:
+      SPECIFICATION: ${{ needs.specification.result }}
+      PREVIEW: ${{ needs.preview.result }}
+    steps:
+      - run: test "$SPECIFICATION" = success && test "$PREVIEW" = success

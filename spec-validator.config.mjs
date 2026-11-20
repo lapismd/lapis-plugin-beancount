@@ -48,5 +48,9 @@ export default defineConfig(tableRequirements(), {
       ],
     },
   },
-  check: { build: true, first: true },
+  check: {
+    build: true,
+    first: true,
+    lanes: [{ name: "app-ownership", command: "pnpm", args: ["check:app-ownership"] }],
+  },
 });
