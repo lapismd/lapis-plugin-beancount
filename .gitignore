@@ -1,0 +1,8 @@
+node_modules/
+dist/
+storybook-static/
+spec/book/
+.local/
+.qmd/index.sqlite*
+coverage/
+test-results/
