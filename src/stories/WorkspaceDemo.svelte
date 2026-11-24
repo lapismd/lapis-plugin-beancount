@@ -9,14 +9,18 @@
 
   let {
     displayMode = "desktop",
-  }: { displayMode?: WorkspaceShellProps["displayMode"] } = $props();
+    bankSync = false,
+  }: {
+    displayMode?: WorkspaceShellProps["displayMode"];
+    bankSync?: boolean;
+  } = $props();
   let app = $state<App>();
   let root: HTMLElement;
   let error = $state("");
 
   onMount(() => {
     let stopped = false;
-    const runtime = bootWorkspace();
+    const runtime = bootWorkspace(bankSync);
     void runtime
       .then((instance) => {
         if (stopped) return;

@@ -10,6 +10,7 @@ const shell = entries.filter(
 const summary = readFileSync("spec/src/SUMMARY.md", "utf8");
 assert.equal(spec.length, [...summary.matchAll(/^\s*- \[/gm)].length);
 assert.deepEqual(shell.map(({ name }) => name).sort(), [
+  "Bank Sync with fixture data",
   "Compact dark workspace",
   "Edit and reopen",
   "Open a Beancount file",

@@ -437,3 +437,44 @@
     await expect(await openEditor(canvasElement)).toBeVisible();
   }}
 />
+
+<Story
+  name="Bank Sync with fixture data"
+  args={{ bankSync: true }}
+  play={async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const sources = await canvas.findByRole("region", { name: "Sources" });
+    await expect(
+      await within(sources).findByRole("button", { name: "Example bank" }),
+    ).toBeVisible();
+    const sync = await canvas.findByRole("button", {
+      name: "Sync all connections",
+    });
+    await waitFor(() => expect(sync).toBeEnabled());
+    await userEvent.click(sync);
+    await expect(
+      await within(sources).findByText("All configured connections synced."),
+    ).toBeVisible();
+    const sidebar = within(
+      canvas.getByRole("region", { name: "Beancount ledger" }),
+    );
+    await userEvent.click(sidebar.getByRole("button", { name: "History" }));
+    const history = await canvas.findByRole("region", { name: "Import History" });
+    await expect(
+      await within(history).findByLabelText("Source: Example bank"),
+    ).toBeVisible();
+    await userEvent.click(
+      await sidebar.findByRole("button", { name: /^Review \d+$/ }),
+    );
+    const accept = await canvas.findByRole("button", {
+      name: "Accept 1 ready transaction",
+    });
+    await userEvent.click(accept);
+    await expect(await canvas.findByText("Accepted 1 transaction.")).toBeVisible();
+    const app = appFor(canvasElement);
+    const ledger = app.vault.getFileByPath("main.beancount")!;
+    expect(await app.vault.read(ledger)).toContain('import_id: "fixture-coffee"');
+    await userEvent.click(sidebar.getByRole("button", { name: "Bank Sync" }));
+    await canvas.findByRole("region", { name: "Sources" });
+  }}
+/>

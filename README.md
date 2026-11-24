@@ -10,6 +10,11 @@ The [specification](spec/src/plugins/beancount/index.md) covers the plugin contr
 
 Use `pnpm spec:check` to validate the spec and `pnpm spec:search Beancount` to find requirements. When QMD is unavailable, search with `rg -n Beancount spec/src`.
 
+The **Bank Sync with fixture data** story opens Studio’s Bank Sync UI with a
+disposable ledger and synthetic connections. Production credential storage and
+bank access require the Lapis host integration described in the implementation
+plan.
+
 ## Run the preview
 
 1. Install Studio's frozen workspace dependencies in the adjacent Studio repository and check out the committed embedding changes.

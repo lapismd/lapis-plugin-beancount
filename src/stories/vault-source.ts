@@ -13,23 +13,28 @@ export const fixtureProject = {
 
 type LedgerVault = Pick<App["vault"], "getFileByPath" | "read" | "process">;
 
-export function createFixtureSource(vault: LedgerVault): BeancountDataSource {
-  function ledgerFile(id: string, path = ledgerPath) {
+type FixtureProject = Awaited<
+  ReturnType<BeancountDataSource["loadProject"]>
+>["project"];
+
+export function createFixtureSource(
+  vault: LedgerVault,
+  project: FixtureProject = fixtureProject,
+): BeancountDataSource {
+  const { entryFile, id: projectId, updatedAt } = project;
+
+  function ledgerFile(id: string, path = entryFile) {
     const file =
-      id === fixtureProject.id &&
-      path === ledgerPath &&
-      vault.getFileByPath(path);
+      id === projectId && path === entryFile && vault.getFileByPath(path);
     if (!file) throw new Error("Preview ledger file is unavailable.");
     return file;
   }
 
   function snapshot(contents: string) {
     return {
-      project: fixtureProject,
-      ledgerFiles: [{ path: ledgerPath, contents }],
-      revisions: [
-        { path: ledgerPath, revision: contents, updatedAt: fixtureDate },
-      ],
+      project,
+      ledgerFiles: [{ path: entryFile, contents }],
+      revisions: [{ path: entryFile, revision: contents, updatedAt }],
       resources: [],
       issues: [],
       envKeys: [],
@@ -39,7 +44,7 @@ export function createFixtureSource(vault: LedgerVault): BeancountDataSource {
   return {
     async listProjects(signal) {
       signal?.throwIfAborted();
-      return [fixtureProject];
+      return [project];
     },
     async loadProject(id, signal) {
       signal?.throwIfAborted();

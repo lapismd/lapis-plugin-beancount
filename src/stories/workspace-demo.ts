@@ -12,7 +12,12 @@ import { getWorkspaceHostBinding } from "@lapis-notes/api/workspace-host";
 import {
   createBeancountController,
   type BeancountController,
+  type BeancountDataSource,
 } from "@beancount-js/ui/controller";
+import {
+  createApplicationServices,
+  demoProject,
+} from "@beancount-js/ui/catalog-fixtures";
 import { createLedgerEditorExtensions } from "@beancount-js/ui/embedded";
 import { beanCount } from "@beancount-js/codemirror-lang-beancount";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
@@ -27,10 +32,16 @@ import {
   BEANCOUNT_SOURCE_VIEW_TYPE,
   BEANCOUNT_STUDIO_VIEW_TYPE,
 } from "../lib";
-import { fixtureDate, ledgerPath, openingLedger } from "./ledger-fixture";
+import { openingLedger } from "./ledger-fixture";
 import LedgerSidebar from "./LedgerSidebar.svelte";
 import StudioLeaf from "./StudioLeaf.svelte";
-import { createFixtureSource } from "./vault-source";
+import { createFixtureSource, fixtureProject } from "./vault-source";
+
+interface StudioDemo {
+  source: BeancountDataSource;
+  now: string;
+  initialRoute: string;
+}
 
 class StudioView extends View {
   private component?: ReturnType<typeof mount>;
@@ -39,6 +50,7 @@ class StudioView extends View {
   constructor(
     leaf: WorkspaceLeaf,
     private readonly studio: Writable<BeancountController | undefined>,
+    private readonly demo: StudioDemo,
   ) {
     super(leaf);
   }
@@ -59,9 +71,9 @@ class StudioView extends View {
     this.containerEl.style.cssText +=
       ";display:flex;width:100%;height:100%;min-height:0;overflow:hidden";
     const controller = createBeancountController({
-      source: createFixtureSource(this.app.vault),
-      clock: () => DateTime.fromISO(fixtureDate, { zone: "utc" }),
-      initialRoute: "/dashboard",
+      source: this.demo.source,
+      clock: () => DateTime.fromISO(this.demo.now, { zone: "utc" }),
+      initialRoute: this.demo.initialRoute,
     });
     this.controller = controller;
     this.component = mount(StudioLeaf, {
@@ -69,6 +81,12 @@ class StudioView extends View {
       props: { leaf: this.leaf, controller },
     });
     this.studio.set(controller);
+    if (this.demo.source.request) {
+      void controller
+        .initialize()
+        .then(() => controller.workspace.refreshReviewLedger())
+        .catch(() => undefined);
+    }
   }
 
   async onunload() {
@@ -130,14 +148,14 @@ class LedgerSidebarView extends View {
 class StoryBeancountPlugin extends Plugin {
   private readonly studio = writable<BeancountController | undefined>();
 
-  constructor(app: App) {
+  constructor(app: App, private readonly demo: StudioDemo) {
     super(app, manifest);
   }
 
   onload() {
     this.registerView(
       BEANCOUNT_STUDIO_VIEW_TYPE,
-      (leaf) => new StudioView(leaf, this.studio),
+      (leaf) => new StudioView(leaf, this.studio, this.demo),
     );
     this.registerSidebarView(
       BEANCOUNT_SIDEBAR_VIEW_TYPE,
@@ -196,16 +214,20 @@ async function openStudioLeaf(app: App) {
 
 export const storyApps = new WeakMap<HTMLElement, App>();
 
-export async function bootWorkspace() {
+export async function bootWorkspace(bankSync = false) {
+  const bank = bankSync ? demoProject() : undefined;
+  const project = bank?.project ?? fixtureProject;
+  const ledger = bank?.ledgerFiles.find(({ path }) => path === project.entryFile);
+  const now = project.createdAt;
   const app = new App({
     version: "0.0.1-story",
     configPath: ".lapis/app.json",
     adapter: new MemoryVaultAdapter(
-      { [ledgerPath]: openingLedger },
+      { [project.entryFile]: ledger?.contents ?? openingLedger },
       {
         name: "Household",
         vaultId: "beancount-story",
-        clock: Date.parse(fixtureDate),
+        clock: Date.parse(now),
       },
     ),
     appDatabase: new MemoryAppDatabase("beancount-story"),
@@ -214,6 +236,18 @@ export async function bootWorkspace() {
       target.textContent = text;
     },
   });
+  const source = createFixtureSource(app.vault, project);
+  const demo: StudioDemo = {
+    source: bankSync
+      ? {
+          ...source,
+          request: createApplicationServices(source.loadProject, source.saveFile)
+            .request,
+        }
+      : source,
+    now,
+    initialRoute: bankSync ? "/import/editor" : "/dashboard",
+  };
   const dispose = async () => {
     try {
       const plugin = app.plugins.plugins.get(manifest.id);
@@ -229,7 +263,11 @@ export async function bootWorkspace() {
   try {
     app.plugins.registerCorePlugins([
       {
-        plugin: StoryBeancountPlugin,
+        plugin: class extends StoryBeancountPlugin {
+          constructor(owner: App) {
+            super(owner, demo);
+          }
+        },
         required: false,
         enabledByDefault: true,
         distribution: "first-party-external",

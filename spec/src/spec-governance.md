@@ -10,3 +10,5 @@
 Local Storybook development uses the Tasks and Docs checkout-scoped supervisor with Vite source watching and a verified Studio archive link. Validation and static builds use a fixed source snapshot.
 
 Archive consumer checks cover Studio toolbar commands, direct account editing, and the narrow embedded sidebar.
+
+Bank Sync preview checks use Studio's archived synthetic services. Production evidence requires the persistent host credential and storage contracts.

@@ -19,6 +19,7 @@ export const optimizePreviewDependencies = {
     "@beancount-js/ui > ajv",
     "@beancount-js/ui > lodash",
     "@beancount-js/ui > sql-formatter",
+    "@beancount-js/ui > sql-formatter > nearley",
     "@lapis-notes/api > @iconify/utils > debug",
     "@lapismd/design-core > @lapismd/mira > unified",
     "@lapismd/design-core > @lapismd/mira > rehype-highlight > lowlight",
