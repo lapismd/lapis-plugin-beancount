@@ -15,6 +15,7 @@ assert.deepEqual(shell.map(({ name }) => name).sort(), [
   "Edit and reopen",
   "Open a Beancount file",
   "Revision conflict",
+  "Select a vault ledger",
 ]);
 console.log(
   `Built catalog contains ${spec.length} spec pages and ${shell.length} shell stories.`,

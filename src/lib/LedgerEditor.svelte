@@ -7,7 +7,7 @@
     type EmbeddedLedgerSource,
   } from "@beancount-js/ui/embedded";
   import { onDestroy, tick, untrack } from "svelte";
-  import { BEANCOUNT_SOURCE_VIEW_TYPE } from "../lib";
+  import { BEANCOUNT_SOURCE_VIEW_TYPE } from "./view-types";
 
   let {
     app,

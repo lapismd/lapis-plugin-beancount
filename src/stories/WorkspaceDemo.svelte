@@ -10,9 +10,11 @@
   let {
     displayMode = "desktop",
     bankSync = false,
+    selectLedger = false,
   }: {
     displayMode?: WorkspaceShellProps["displayMode"];
     bankSync?: boolean;
+    selectLedger?: boolean;
   } = $props();
   let app = $state<App>();
   let root: HTMLElement;
@@ -20,7 +22,7 @@
 
   onMount(() => {
     let stopped = false;
-    const runtime = bootWorkspace(bankSync);
+    const runtime = bootWorkspace(bankSync, selectLedger);
     void runtime
       .then((instance) => {
         if (stopped) return;
@@ -62,11 +64,5 @@
     height: 100dvh;
     min-width: 0;
     overflow: hidden;
-  }
-  .workspace-demo :global(.beancount-identifier),
-  .workspace-demo
-    :global([data-language="beancount"] .cm-lineNumbers .cm-activeLineGutter) {
-    color: var(--foreground);
-    font-weight: 600;
   }
 </style>

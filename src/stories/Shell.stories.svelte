@@ -306,7 +306,7 @@
       ).toBeNull(),
     );
     await userEvent.click(
-      await canvas.findByRole("button", { name: "Open Beancount Studio" }),
+      await canvas.findByText("Open Beancount Studio", { selector: "button" }),
     );
     await canvas.findByRole("heading", { name: "Financial dashboard" });
     await expect(summary().getByText("75.00 GBP")).toBeVisible();
@@ -711,5 +711,23 @@
     await expect(
       reopened.getByRole("button", { name: "Update key (API Key for Example bank)" }),
     ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Select a vault ledger"
+  args={{ selectLedger: true }}
+  play={async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const sidebar = await canvas.findByRole("region", { name: "Beancount ledger" });
+    const ledger = within(sidebar);
+    await userEvent.click(
+      await ledger.findByRole("button", { name: "Open another project" }),
+    );
+    const path = ledger.getByRole("textbox", { name: "Project path" });
+    await userEvent.type(path, ledgerPath);
+    await userEvent.click(ledger.getByRole("button", { name: "Open project" }));
+    await canvas.findByRole("heading", { name: "Financial dashboard" });
+    await expect(ledger.getByRole("button", { name: "Editor" })).toBeVisible();
   }}
 />

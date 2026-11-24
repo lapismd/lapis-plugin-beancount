@@ -22,28 +22,46 @@ ledger writes. Synthetic credentials are seeded into App SecretStorage under
 the plugin, vault, project, and source namespace. The fixture accepts write-only
 value updates and exposes references and availability to Studio.
 
-Production needs a Lapis host admission for Beancount application requests and
-a persistent, scoped credential binding. The pinned API’s `SecretStorage` is
-in-memory and its plugin service registry accepts language services. The local
-host needs a write-only credential operation, opaque source references, and
-provider egress scoped to the configured connector. Plug the host service into
-the existing Studio request boundary for account discovery, sync, review,
-history, merchants, reconciliation, and rules.
+Desktop is the first production host. Its admitted vault session will supply
+Beancount operations to the plugin, following the native Tasks port. The plugin
+maps Studio requests onto typed operations and keeps project and provider scope
+inside each admitted vault. The native host verifies the ledger path and
+connection before any write or provider request. The protocol credential
+exchange uses a write-only value and returns configured status. Studio's
+adapter supplies opaque references to the existing UI.
 
-Persist connection settings and source checkpoints, raw source identities,
-review decisions, and operation receipts in local files alongside the ledger
-or under app-local storage for that vault. Use revision-checked ledger writes
-and stable import IDs, so retry and index rebuild preserve accepted imports
-and avoid duplicates. Keep database tables as derived indexes. Qualify
-credential persistence after a cold start, vault isolation, recovery after
-deleting the database, and idempotent import replay with mock providers on
-each supported host before enabling live access.
+The shared Rust implementation owns provider requests and any background work.
+Desktop uses the Lapis Keychain service. Hosted Server follows using the same
+contract, authenticated vault admission, and encrypted installation-local key
+storage. Standalone web keeps the local ledger features and reports bank
+services as unavailable.
 
-## Later slices
+Persist connection settings, source checkpoints, fetched transaction identities,
+review decisions, and operation receipts as versioned records under
+`.lapis/beancount/` within the vault. Use revision-checked native ledger writes
+and stable import IDs. Derived database state can be recreated from the vault
+records. Qualify recovery after interrupted writes, duplicate-free replay,
+database removal, key rotation, and vault isolation.
 
-1. Move registration into the production opt-in plugin. Register the Studio view, ledger sidebar, file editor association, command, and ribbon with the owning App. Qualify enable, unload, and reopen on desktop and web.
-2. Introduce explicit vault ledger entry selection and vault-relative includes. Validate missing includes and out-of-root paths, file-change refresh, and revision-safe persistence on both hosts. Qualify production report and editor coverage before enabling live bank connections.
-3. Confirm distribution terms for the combined bundle and retain the required notices and corresponding source. Create the GitHub remote and enable CI, Pages, and required validation on `main` once cleared.
-4. Publish the required Studio packages, replace archive overrides with npm ranges, and qualify a fresh frozen registry-only install before publishing the plugin through the sibling release workflow.
+## Production slices
+
+1. Register the opt-in plugin lifecycle and explicit vault project selection.
+   The packaged plugin is exercised in Storybook. Qualify Desktop and web
+   activation, resource resolution, file-change refresh, and revision-safe
+   editing on the actual hosts before promoting it.
+2. Implement the admitted protocol, shared native state, and Desktop transport.
+   Start with mock Lunch Flow discovery, sync, history, review, and acceptance.
+   Qualify cold restart and persistence in the Desktop WebView.
+3. Add Monzo and Starling, reconciliation, merchant search and backfill,
+   source-scoped merchant review, Brandfetch matching and refresh, and rules
+   for pending imports and the live ledger. Qualify each through the existing
+   Studio screens with mock providers before enabling real connectors.
+4. Adopt the same shared service on hosted Server and qualify authenticated
+   admission, encrypted credential custody, and the full workflow.
+5. Confirm distribution terms for the combined bundle and retain the required
+   notices and corresponding source. Create the GitHub remote and enable CI,
+   Pages, and required validation on `main` once cleared. Publish the required
+   Studio packages, replace archive overrides with npm ranges, and qualify a
+   fresh frozen registry-only install before publishing the plugin.
 
 Beancount language support and Studio extensions are defined in the [Studio language specification](https://github.com/beancount-js/beancount/blob/beancount-studio/spec/src/beancount-language.md).

@@ -18,3 +18,6 @@ Bank Sync consumer checks verify sidebar action placement, hover feedback, the R
 The checkout's Vite preview refreshes optimized dependencies when using a linked Studio archive.
 
 The isolated Studio archive projection also provides the Studio parser for vault ledger include discovery. The loader uses the same directive parser as standalone Studio.
+
+The vault selection story uses the packaged plugin lifecycle and starts with an empty project registry.
+The packaged shell declares its shared Svelte, Lapis, and CodeMirror libraries as peers.

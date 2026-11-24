@@ -1,0 +1,5 @@
+.cm-editor .beancount-identifier,
+.cm-editor[data-language="beancount"] .cm-gutter .cm-gutterElement.cm-activeLineGutter {
+  color: var(--foreground);
+  font-weight: 600;
+}
