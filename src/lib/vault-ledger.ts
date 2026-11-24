@@ -24,7 +24,7 @@ const documentTypes: Readonly<Record<string, string>> = {
 
 const ledgerExtension = /\.(?:bean|beancount|ledger)$/i;
 
-function resolveVaultPath(sourcePath: string, reference: string) {
+export function resolveVaultPath(sourcePath: string, reference: string) {
   if (!reference || reference.startsWith("/") || /[\\:\x00-\x1f\x7f]/.test(reference)) {
     return;
   }

@@ -329,6 +329,10 @@
     await expect(await app.vault.read(file)).toBe(openingLedger);
     const editorContent = await openEditor(canvasElement);
     const cm = EditorView.findFromDOM(editorContent)!;
+    await app.vault.modify(file, conflictingLedger);
+    await waitFor(() => expect(cm.state.doc.toString()).toBe(conflictingLedger));
+    await app.vault.modify(file, openingLedger);
+    await waitFor(() => expect(cm.state.doc.toString()).toBe(openingLedger));
     cm.dispatch({
       changes: { from: 0, to: cm.state.doc.length, insert: editedLedger },
     });

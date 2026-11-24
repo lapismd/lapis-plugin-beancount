@@ -22,3 +22,4 @@ The isolated Studio archive projection also provides the Studio parser for vault
 The vault selection story uses the packaged plugin lifecycle and starts with an empty project registry.
 The packaged shell declares its shared Svelte, Lapis, and CodeMirror libraries as peers.
 The vault selection story also opens a referenced text document through the packaged resource viewer.
+The revision-conflict story checks editor refresh through the real Lapis vault event bridge.

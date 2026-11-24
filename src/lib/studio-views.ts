@@ -11,6 +11,7 @@ import {
   BEANCOUNT_SIDEBAR_VIEW_TYPE,
   BEANCOUNT_STUDIO_VIEW_TYPE,
 } from "./view-types";
+import { resolveVaultPath } from "./vault-ledger";
 import LedgerSidebar from "./LedgerSidebar.svelte";
 import StudioLeaf from "./StudioLeaf.svelte";
 
@@ -58,6 +59,7 @@ export class StudioView extends View {
       props: { leaf: this.leaf, controller },
     });
     this.studio.set(controller);
+    this.observeVault(controller);
     void controller
       .initialize()
       .then(() => {
@@ -69,6 +71,53 @@ export class StudioView extends View {
         }
       })
       .catch(() => undefined);
+  }
+
+  private observeVault(controller: BeancountController) {
+    const { vault } = this.app;
+    let queued = false;
+    let running = false;
+
+    const refresh = async () => {
+      running = true;
+      try {
+        while (queued && this.controller === controller) {
+          queued = false;
+          await controller.actions.refresh().catch(() => undefined);
+        }
+      } finally {
+        running = false;
+      }
+    };
+
+    const changed = ({ path }: { path: string }, oldPath?: string) => {
+      const { snapshot } = controller.state;
+      if (!snapshot || this.controller !== controller) return;
+      const affected = (candidate: string) =>
+        candidate === path ||
+        candidate.startsWith(path + "/") ||
+        (oldPath !== undefined &&
+          (candidate === oldPath || candidate.startsWith(oldPath + "/")));
+      const known =
+        snapshot.ledgerFiles.some((file) => affected(file.path)) ||
+        snapshot.resources.some((file) => affected(file.path));
+      const missing = snapshot.issues.some((issue) => {
+        if (
+          (issue.kind !== "missing-include" && issue.kind !== "missing-resource") ||
+          !issue.sourcePath || !issue.referencedPath
+        ) return false;
+        const target = resolveVaultPath(issue.sourcePath, issue.referencedPath);
+        return target !== undefined && affected(target);
+      });
+      if (!known && !missing) return;
+      queued = true;
+      if (!running) void refresh();
+    };
+
+    this.registerEvent(vault.on("modify", changed));
+    this.registerEvent(vault.on("create", changed));
+    this.registerEvent(vault.on("delete", changed));
+    this.registerEvent(vault.on("rename", changed));
   }
 
   async onunload() {

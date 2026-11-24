@@ -42,6 +42,17 @@
     }
   });
 
+  $effect(() => {
+    const { contents, revision: nextRevision } = source;
+    if (pending || nextRevision === revision) return;
+    untrack(() => {
+      if (editor.getValue() !== savedContents) return;
+      editor.setValue(contents);
+      savedContents = contents;
+      revision = nextRevision;
+    });
+  });
+
   $effect(() =>
     source.registerSaveAction(() => void save(), pending, {
       onFormat: () => formatLedger(editor.cm),
