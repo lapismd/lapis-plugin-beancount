@@ -8,3 +8,5 @@
 | LPB-SPEC-004 | GitHub MUST enforce spec, quality, unit, package, static build, and browser checks before merging. Pages and release workflows MUST follow the Lapis conventions and wait for distribution clearance. |
 
 Local Storybook development uses the Tasks and Docs checkout-scoped supervisor with Vite source watching and a verified Studio archive link. Validation and static builds use a fixed source snapshot.
+
+Archive consumer checks cover Studio toolbar commands, direct account editing, and the narrow embedded sidebar.

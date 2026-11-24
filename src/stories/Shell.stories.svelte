@@ -77,7 +77,20 @@
     await expect(
       save.closest('header[aria-label="Page toolbar"]'),
     ).not.toBeNull();
-    await expect(save.textContent?.trim()).toBe("");
+    const toolbar = within(
+      save.closest<HTMLElement>('header[aria-label="Page toolbar"]')!,
+    );
+    const format = toolbar.getByRole("button", { name: "Format ledger" });
+    const goToLine = toolbar.getByRole("button", { name: "Go to line" });
+    for (const button of [format, goToLine, save]) {
+      await expect(button.textContent?.trim()).toBe("");
+    }
+    expect(
+      format.compareDocumentPosition(goToLine) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      goToLine.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     const body = within(
       studio.getByRole("region", { name: "Ledger source editor" }),
     );
@@ -105,7 +118,7 @@
     await expect(
       picker
         .closest("[data-inline-account]")
-        ?.querySelector(".cm-inline-account__pencil svg"),
+        ?.querySelector(".cm-inline-account__pencil svg.lucide-square-pen"),
     ).toBeVisible();
     picker.scrollIntoView({ block: "nearest", inline: "nearest" });
     await waitFor(() => {
@@ -218,6 +231,19 @@
     const cm = EditorView.findFromDOM(editorContent);
     await expect(cm).toBeTruthy();
     await expect(syntaxTree(cm!.state).toString()).toContain("Transaction");
+    await userEvent.click(canvas.getByRole("button", { name: "Go to line" }));
+    const line = await canvas.findByPlaceholderText("Go to line");
+    await userEvent.type(line, "8{Enter}");
+    expect(cm!.state.doc.lineAt(cm!.state.selection.main.head).number).toBe(8);
+    const unformatted = cm!.state.doc
+      .toString()
+      .replace("Expenses:Groceries  50 GBP", "Expenses:Groceries 50 GBP");
+    cm!.dispatch({
+      changes: { from: 0, to: cm!.state.doc.length, insert: unformatted },
+      selection: { anchor: 0 },
+    });
+    await userEvent.click(canvas.getByRole("button", { name: "Format ledger" }));
+    expect(cm!.state.doc.toString()).not.toBe(unformatted);
     await useAccountPicker(editorContent, cm!);
     await userEvent.click(editorContent);
     const modifier = navigator.platform.includes("Mac") ? "Meta" : "Control";
@@ -393,6 +419,21 @@
     await expect(
       await canvas.findByRole("region", { name: "Journal" }),
     ).toBeVisible();
+    const nav = within(surface).getByRole("navigation", {
+      name: "Application navigation",
+    });
+    await userEvent.click(
+      within(nav).getByRole("button", { name: "Open left sidebar" }),
+    );
+    const lane = surface.querySelector<HTMLElement>(
+      '[data-ui-part="mobile-lane"][data-side="left"]',
+    )!;
+    const banner = lane.querySelector<HTMLElement>("[data-project-banner]")!;
+    await expect(banner).toBeVisible();
+    await expect(banner).toHaveTextContent("Household ledger");
+    expect(banner.querySelector(".beancount-project-banner__mark")).toBeNull();
+    expect(banner.textContent).not.toContain("Beancount Studio");
+    expect(getComputedStyle(lane).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     await expect(await openEditor(canvasElement)).toBeVisible();
   }}
 />

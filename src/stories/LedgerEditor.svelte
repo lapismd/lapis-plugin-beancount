@@ -1,7 +1,11 @@
 <script lang="ts">
   import { Editor, type App, type WorkspaceLeaf } from "@lapis-notes/api";
   import { EmbeddedEditorSurface } from "@lapis-notes/api/editor";
-  import type { EmbeddedLedgerSource } from "@beancount-js/ui/embedded";
+  import {
+    formatLedger,
+    showGotoLine,
+    type EmbeddedLedgerSource,
+  } from "@beancount-js/ui/embedded";
   import { onDestroy, tick, untrack } from "svelte";
   import { BEANCOUNT_SOURCE_VIEW_TYPE } from "../lib";
 
@@ -38,7 +42,12 @@
     }
   });
 
-  $effect(() => source.registerSaveAction(() => void save(), pending));
+  $effect(() =>
+    source.registerSaveAction(() => void save(), pending, {
+      onFormat: () => formatLedger(editor.cm),
+      onGotoLine: () => showGotoLine(editor.cm),
+    }),
+  );
 
   async function save() {
     if (pending) return;

@@ -3,10 +3,10 @@
 | ID | Status | Evidence |
 | --- | --- | --- |
 | LN-BEAN-001 | Implemented | The package and manifest agree on identity, and the manifest defaults to disabled. |
-| LN-BEAN-002 | Implemented | Browser stories check the compact left sidebar title, navigate Studio routes, reopen Studio, and switch tabs while retaining the file view. |
-| LN-BEAN-003 | Implemented | Browser stories click the account pencil directly and check picker hit testing and source replacement in both editors. They verify the filename in shell history, the icon-only toolbar save, refreshed totals, reopened source, and preservation of a draft on a stale revision. |
+| LN-BEAN-002 | Implemented | Browser stories check the compact left sidebar title and the transparent, unbranded embedded sidebar, navigate Studio routes, reopen Studio, and switch tabs while retaining the file view. |
+| LN-BEAN-003 | Implemented | Browser stories click the account pencil directly and check picker hit testing and source replacement in both editors. They verify the filename in shell history, working Format and Go to line actions before the icon-only toolbar Save, refreshed totals, reopened source, and preservation of a draft on a stale revision. |
 | LN-BEAN-004 | Implemented | Four Chromium stories cover the fresh in-memory fixture, desktop light mode, a compact dark viewport, and axe checks. Edit and reopen and Compact dark workspace check the full-viewport Canvas layout. Human visual review is pending. |
-| LN-BEAN-005 | Implemented | The isolated native runner installed thirteen checked pnpm archives from Studio revision `bd8a93b4469d`. The build verified fifteen shared browser dependencies and excluded Studio server modules. Live development verifies a working-copy edit reaches the running Vite preview. |
+| LN-BEAN-005 | Implemented | The isolated native runner installed thirteen checked pnpm archives from Studio revision `afa3971096f0`. The build verified fifteen shared browser dependencies and excluded Studio server modules. Live development verifies a working-copy edit reaches the running Vite preview. |
 | LN-BEAN-006 | Planned | Production activation follows Storybook qualification. |
 | LN-BEAN-007 | Planned | Desktop and web vault qualification follows production registration. |
 | LPB-SPEC-001 | Implemented | `pnpm spec:check` validates the requirement set, evidence, and build. |
