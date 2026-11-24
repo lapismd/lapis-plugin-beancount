@@ -6,3 +6,5 @@
 | LPB-SPEC-002 | Protected implementation and tooling changes MUST update their owning canonical specification in the same change. The catalog build MUST index the Studio, ledger navigation, and file editor interaction coverage, including the editor’s toolbar and inline pointer targets. The built preview MUST run these stories with the same fixture behavior and Canvas layout as the browser test lane. Spec and quality checks MUST run the same App ownership audit. |
 | LPB-SPEC-003 | Storybook MUST mirror canonical chapters as ordered metadata-only MDX pages. |
 | LPB-SPEC-004 | GitHub MUST enforce spec, quality, unit, package, static build, and browser checks before merging. Pages and release workflows MUST follow the Lapis conventions and wait for distribution clearance. |
+
+Local Storybook development uses the Tasks and Docs checkout-scoped supervisor with Vite source watching and a verified Studio archive link. Validation and static builds use a fixed source snapshot.

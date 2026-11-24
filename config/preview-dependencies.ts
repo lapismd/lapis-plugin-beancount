@@ -7,12 +7,15 @@ export const optimizePreviewDependencies = {
   // graph as the host, including through dependency optimization.
   exclude: [
     "@beancount-js/ui",
+    "@storybook/svelte",
+    "svelte",
     ...hostSingletons.filter(
       (name) => name.startsWith("@codemirror/") || name.startsWith("@lezer/"),
     ),
   ],
   // Pre-bundle the plain JavaScript dependencies that need CommonJS interop.
   include: [
+    "@internationalized/date",
     "@beancount-js/ui > ajv",
     "@beancount-js/ui > lodash",
     "@beancount-js/ui > sql-formatter",

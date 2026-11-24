@@ -7,3 +7,5 @@ spec/book/
 .qmd/index.sqlite*
 coverage/
 test-results/
+.cache/storybook/
+.env.storybook.local

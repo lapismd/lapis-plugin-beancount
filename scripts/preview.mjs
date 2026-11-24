@@ -1,6 +1,15 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import {
+  copyFileSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readlinkSync,
+  renameSync,
+  symlinkSync,
+} from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
 
 const [mode, receipt, ...args] = process.argv
   .slice(2)
@@ -33,7 +42,43 @@ console.log(`Preview checkout: ${run}`);
 const workerArgs = ["scripts/preview-worker.mjs", mode, ...args];
 const options = { stdio: "inherit", cwd: run };
 let result;
-if (native) {
+if (mode === "dev") {
+  const projection = join(run, "node_modules", "@beancount-js");
+  const dependencies = resolve("node_modules", "@beancount-js");
+  const existing = lstatSync(dependencies, { throwIfNoEntry: false });
+  if (existing) {
+    const link = existing.isSymbolicLink()
+      ? resolve(dirname(dependencies), readlinkSync(dependencies))
+      : "";
+    const [previousRun, modules, scope, ...rest] = relative(runRoot, link).split(sep);
+    if (!previousRun.startsWith("dev-") || modules !== "node_modules" || scope !== "@beancount-js" || rest.length) {
+      throw new Error("Storybook cannot replace an existing node_modules/@beancount-js installation.");
+    }
+  }
+  execFileSync(process.execPath, ["scripts/install-studio.mjs", sourceReceipt], {
+    ...options,
+    env: environment,
+  });
+  mkdirSync(dirname(dependencies), { recursive: true });
+  const temporaryLink = `${dependencies}.${process.pid}`;
+  symlinkSync(projection, temporaryLink, "junction");
+  renameSync(temporaryLink, dependencies);
+
+  const portIndex = args.indexOf("--port");
+  const port = portIndex === -1 ? undefined : args.splice(portIndex, 2)[1];
+  result = spawnSync(process.execPath, [
+    "scripts/storybook-run.mjs",
+    "--no-open",
+    "--config-dir",
+    ".storybook",
+    "--host",
+    "127.0.0.1",
+    ...args,
+  ], {
+    stdio: "inherit",
+    env: { ...environment, ...(port ? { STORYBOOK_PORT: port } : {}) },
+  });
+} else if (native) {
   result = spawnSync(process.execPath, [...workerArgs], {
     ...options,
     env: {

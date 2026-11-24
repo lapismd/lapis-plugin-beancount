@@ -7,19 +7,7 @@ run("node", [
   "scripts/install-studio.mjs",
   process.env.BEANCOUNT_PREVIEW_RECEIPT,
 ]);
-if (mode === "dev") {
-  run("pnpm", [
-    "exec",
-    "storybook",
-    "dev",
-    "--host",
-    "127.0.0.1",
-    "--port",
-    "6006",
-    "--no-open",
-    ...args,
-  ]);
-} else if (mode === "build") {
+if (mode === "build") {
   run("pnpm", ["build-storybook"]);
 } else if (mode === "validate") {
   run("pnpm", ["spec:validate"]);
