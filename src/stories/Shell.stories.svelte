@@ -36,6 +36,22 @@
     .replace("50 GBP", "85 GBP")
     .replace("-50 GBP", "-85 GBP");
 
+  async function expectSidebarGear(button: HTMLElement) {
+    const target = button.getBoundingClientRect();
+    const icon = button.querySelector("svg")!.getBoundingClientRect();
+    expect(icon.x + icon.width / 2).toBeCloseTo(target.x + target.width / 2, 0);
+    expect(icon.y + icon.height / 2).toBeCloseTo(target.y + target.height / 2, 0);
+    if (import.meta.env.MODE === "test") {
+      const { page } = await import("vitest/browser");
+      const resting = getComputedStyle(button).backgroundColor;
+      await page.elementLocator(button).hover();
+      await waitFor(() =>
+        expect(getComputedStyle(button).backgroundColor).not.toBe(resting),
+      );
+      await page.elementLocator(button).unhover();
+    }
+  }
+
   async function openStudioRoute(canvasElement: HTMLElement, name: string) {
     const studio = within(
       within(canvasElement).getByTestId("beancount-application"),
@@ -199,9 +215,9 @@
     expect(ledgerSidebar.querySelector("header")).toBeNull();
     const sidebar = within(ledgerSidebar);
     const modes = sidebar.getByRole("group", { name: "Sidebar modes" });
-    expect(modes.nextElementSibling).toBe(
-      sidebar.getByRole("button", { name: "Project settings" }),
-    );
+    const settings = sidebar.getByRole("button", { name: "Project settings" });
+    expect(modes.nextElementSibling).toBe(settings);
+    await expectSidebarGear(settings);
     await expect(
       ledgerSidebar.closest('[data-app-shell-sidebar="left"]'),
     ).not.toBeNull();
@@ -461,6 +477,7 @@
     expect(settings.getBoundingClientRect().left).toBeGreaterThanOrEqual(
       back.getBoundingClientRect().right,
     );
+    await expectSidebarGear(settings);
     for (const name of ["Monzo Bank", "Starling Bank"]) {
       const heading = await within(sources).findByRole("heading", { name });
       const logo = heading.closest("article")!.querySelector("img")!;
@@ -578,12 +595,40 @@
     await expect(
       await within(history).findByLabelText("Source: Example bank"),
     ).toBeVisible();
-    await userEvent.click(
-      await sidebar.findByRole("button", { name: /^Review \d+$/ }),
-    );
+    const review = await sidebar.findByRole("button", { name: /^Review \d+$/ });
+    if (import.meta.env.MODE === "test") {
+      const { page } = await import("vitest/browser");
+      const row = review.parentElement!;
+      const disclosure = within(row).getByRole("button", {
+        name: /^(Collapse|Expand) review navigation$/,
+      });
+      const resting = getComputedStyle(row).backgroundColor;
+      for (const button of [disclosure, review]) {
+        await page.elementLocator(button).hover();
+        await waitFor(() =>
+          expect(getComputedStyle(row).backgroundColor).not.toBe(resting),
+        );
+        await page.elementLocator(button).unhover();
+        await waitFor(() =>
+          expect(getComputedStyle(row).backgroundColor).toBe(resting),
+        );
+      }
+    }
+    await userEvent.click(review);
     const accept = await canvas.findByRole("button", {
       name: "Accept 1 ready transaction",
     });
+    const transactionBody = await waitFor(() => {
+      const body = canvasElement.querySelector(
+        '[data-ingestion-review] [id^="ingestion-summary-"]',
+      );
+      expect(body).toBeVisible();
+      return body!;
+    });
+    const shellMain = transactionBody.closest(".ui-minimal-app-shell__main")!;
+    expect(getComputedStyle(transactionBody).backgroundColor).toBe(
+      getComputedStyle(shellMain).backgroundColor,
+    );
     await userEvent.click(accept);
     await expect(
       await canvas.findByText("Accepted 1 transaction."),
