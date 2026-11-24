@@ -196,11 +196,12 @@
     const ledgerSidebar = await canvas.findByRole("region", {
       name: "Beancount ledger",
     });
-    const sidebarTitle = getComputedStyle(
-      ledgerSidebar.querySelector("header")!,
+    expect(ledgerSidebar.querySelector("header")).toBeNull();
+    const sidebar = within(ledgerSidebar);
+    const modes = sidebar.getByRole("group", { name: "Sidebar modes" });
+    expect(modes.nextElementSibling).toBe(
+      sidebar.getByRole("button", { name: "Project settings" }),
     );
-    await expect(sidebarTitle.paddingBlockStart).toBe("2px");
-    await expect(sidebarTitle.fontSize).toBe("12px");
     await expect(
       ledgerSidebar.closest('[data-app-shell-sidebar="left"]'),
     ).not.toBeNull();
@@ -428,11 +429,14 @@
     const lane = surface.querySelector<HTMLElement>(
       '[data-ui-part="mobile-lane"][data-side="left"]',
     )!;
-    const banner = lane.querySelector<HTMLElement>("[data-project-banner]")!;
-    await expect(banner).toBeVisible();
-    await expect(banner).toHaveTextContent("Household ledger");
-    expect(banner.querySelector(".beancount-project-banner__mark")).toBeNull();
-    expect(banner.textContent).not.toContain("Beancount Studio");
+    expect(lane.querySelector("[data-project-banner]")).toBeNull();
+    const modes = await within(lane).findByRole("group", {
+      name: "Sidebar modes",
+    });
+    expect(within(modes).getAllByRole("radio")).toHaveLength(3);
+    expect(modes.nextElementSibling).toBe(
+      within(lane).getByRole("button", { name: "Project settings" }),
+    );
     expect(getComputedStyle(lane).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     await expect(await openEditor(canvasElement)).toBeVisible();
   }}
@@ -444,6 +448,24 @@
   play={async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const sources = await canvas.findByRole("region", { name: "Sources" });
+    const ledgerSidebar = canvas.getByRole("region", {
+      name: "Beancount ledger",
+    });
+    const sidebar = within(ledgerSidebar);
+    const back = sidebar.getByRole("button", {
+      name: "Back to ledger navigation",
+    });
+    const settings = sidebar.getByRole("button", { name: "Project settings" });
+    expect(ledgerSidebar.querySelector("header")).toBeNull();
+    expect(back.nextElementSibling).toBe(settings);
+    expect(settings.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      back.getBoundingClientRect().right,
+    );
+    for (const name of ["Monzo Bank", "Starling Bank"]) {
+      const heading = await within(sources).findByRole("heading", { name });
+      const logo = heading.closest("article")!.querySelector("img")!;
+      await waitFor(() => expect(logo.naturalWidth).toBeGreaterThan(0));
+    }
     const bank = await within(sources).findByRole("button", {
       name: "Example bank",
     });
@@ -469,7 +491,7 @@
     const updateKey = within(keyField).getByRole("button", {
       name: "Update key (API Key for Example bank)",
     });
-    await expect(updateKey.querySelector("svg")).toBeVisible();
+    expect(updateKey.querySelector("svg")).toBeNull();
     expect(mask.getBoundingClientRect().right).toBeLessThanOrEqual(
       updateKey.getBoundingClientRect().left,
     );
@@ -481,8 +503,23 @@
     await expect(keyValue).toHaveValue("");
     await expect(keyValue).toHaveFocus();
     expect(keyField.querySelector("[data-key-mask]")).toBeNull();
-    const saveKey = credentials.getByRole("button", { name: "Save" });
-    const cancelKey = credentials.getByRole("button", { name: "Cancel key edit" });
+    const actionGroup = credentials.getByRole("group", {
+      name: "Key edit actions",
+    });
+    const actions = within(actionGroup);
+    const showKey = actions.getByRole("button", { name: "Show key value" });
+    const saveKey = actions.getByRole("button", { name: "Save" });
+    const cancelKey = actions.getByRole("button", { name: "Cancel key edit" });
+    const separators = actionGroup.querySelectorAll(
+      '[data-slot="button-group-separator"]',
+    );
+    expect(separators).toHaveLength(2);
+    expect(showKey.nextElementSibling).toBe(separators[0]);
+    expect(saveKey.nextElementSibling).toBe(separators[1]);
+    for (const separator of separators) {
+      expect(separator.getBoundingClientRect().width).toBeGreaterThan(0);
+    }
+    await expect(showKey.querySelector("svg")).toBeVisible();
     await expect(saveKey.querySelector("svg")).toBeVisible();
     await expect(cancelKey.querySelector("svg")).toBeVisible();
     expect(keyValue.getBoundingClientRect().right).toBeLessThanOrEqual(
@@ -493,6 +530,13 @@
       0,
     );
     await userEvent.type(keyValue, "discarded-test-key");
+    await userEvent.click(showKey);
+    await expect(keyValue).toHaveAttribute("type", "text");
+    await expect(keyValue).toHaveValue("discarded-test-key");
+    const hideKey = actions.getByRole("button", { name: "Hide key value" });
+    await userEvent.click(hideKey);
+    await expect(keyValue).toHaveAttribute("type", "password");
+    await userEvent.click(showKey);
     await userEvent.click(cancelKey);
     const editAgain = await credentials.findByRole("button", {
       name: "Update key (API Key for Example bank)",
@@ -503,6 +547,7 @@
     await userEvent.click(editAgain);
     keyValue = await credentials.findByLabelText("Key value");
     await expect(keyValue).toHaveValue("");
+    await expect(keyValue).toHaveAttribute("type", "password");
     const fixtureKey = "synthetic-rotated-bank-key";
     await userEvent.type(keyValue, fixtureKey);
     await userEvent.click(credentials.getByRole("button", { name: "Save" }));
@@ -526,9 +571,6 @@
     await expect(
       await within(sources).findByText("All configured connections synced."),
     ).toBeVisible();
-    const sidebar = within(
-      canvas.getByRole("region", { name: "Beancount ledger" }),
-    );
     await userEvent.click(sidebar.getByRole("button", { name: "History" }));
     const history = await canvas.findByRole("region", {
       name: "Import History",
