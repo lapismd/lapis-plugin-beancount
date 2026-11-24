@@ -214,11 +214,54 @@ async function openStudioLeaf(app: App) {
 
 export const storyApps = new WeakMap<HTMLElement, App>();
 
+function createFixtureCredentials(
+  app: App,
+  vaultId: string,
+  projectId: string,
+) {
+  const prefix = `${manifest.id}-${vaultId.length}-${vaultId}-${projectId.length}-${projectId}-`;
+  const labels = new Map([
+    ["bank", "Example bank key"],
+    ["bank-replacement", "Replacement bank key"],
+    ["provider", "Fixture provider key"],
+    ["brandfetch", "Brandfetch client ID"],
+  ]);
+  for (const name of labels.keys()) {
+    const id = `${prefix}${name}`;
+    app.secretStorage.setSecret(id, `synthetic-${id}`);
+  }
+  return {
+    initialReferences: {
+      bank: `lapis:${prefix}bank`,
+      provider: `lapis:${prefix}provider`,
+      brandfetch: `lapis:${prefix}brandfetch`,
+    },
+    listCredentials(id: string) {
+      if (id !== projectId) return [];
+      return app.secretStorage
+        .listSecrets()
+        .filter(
+          (id) =>
+            id.startsWith(prefix) &&
+            id.length > prefix.length &&
+            app.secretStorage.getSecret(id)?.trim(),
+        )
+        .map((id) => {
+          const name = id.slice(prefix.length);
+          return { value: `lapis:${id}`, label: labels.get(name) ?? name };
+        });
+    },
+  };
+}
+
 export async function bootWorkspace(bankSync = false) {
   const bank = bankSync ? demoProject() : undefined;
   const project = bank?.project ?? fixtureProject;
-  const ledger = bank?.ledgerFiles.find(({ path }) => path === project.entryFile);
+  const ledger = bank?.ledgerFiles.find(
+    ({ path }) => path === project.entryFile,
+  );
   const now = project.createdAt;
+  const vaultId = "beancount-story";
   const app = new App({
     version: "0.0.1-story",
     configPath: ".lapis/app.json",
@@ -226,7 +269,7 @@ export async function bootWorkspace(bankSync = false) {
       { [project.entryFile]: ledger?.contents ?? openingLedger },
       {
         name: "Household",
-        vaultId: "beancount-story",
+        vaultId,
         clock: Date.parse(now),
       },
     ),
@@ -241,8 +284,11 @@ export async function bootWorkspace(bankSync = false) {
     source: bankSync
       ? {
           ...source,
-          request: createApplicationServices(source.loadProject, source.saveFile)
-            .request,
+          request: createApplicationServices(
+            source.loadProject,
+            source.saveFile,
+            createFixtureCredentials(app, vaultId, project.id),
+          ).request,
         }
       : source,
     now,

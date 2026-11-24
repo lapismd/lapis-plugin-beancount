@@ -444,13 +444,48 @@
   play={async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const sources = await canvas.findByRole("region", { name: "Sources" });
+    const bank = await within(sources).findByRole("button", {
+      name: "Example bank",
+    });
+    await userEvent.click(bank);
+    const secret = within(sources).getByRole("combobox", {
+      name: "API Key for Example bank",
+    });
+    await expect(secret).toHaveTextContent("Example bank key");
+    expect(
+      within(sources).queryByText("Environment", { exact: true }),
+    ).toBeNull();
+    expect(within(sources).queryByText("Inline", { exact: true })).toBeNull();
+    await userEvent.click(secret);
+    const portal = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await portal.findByRole("option", { name: "Replacement bank key" }),
+    );
+    const update = within(sources).getByRole("button", {
+      name: "Update connection",
+    });
+    await waitFor(() =>
+      expect(getComputedStyle(update).pointerEvents).not.toBe("none"),
+    );
+    await userEvent.click(update);
+    await expect(await within(sources).findByText("Saved.")).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Switch to edit mode" }),
+    );
     await expect(
-      await within(sources).findByRole("button", { name: "Example bank" }),
+      await within(sources).findByText("Replacement bank key", {
+        selector: '[role="combobox"][aria-label="API key"]',
+      }),
     ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Switch to preview mode" }),
+    );
     const sync = await canvas.findByRole("button", {
       name: "Sync all connections",
     });
     await waitFor(() => expect(sync).toBeEnabled());
+    await expect(sync).toHaveAttribute("data-variant", "ghost");
+    expect(sync.textContent?.trim()).toBe("");
     await userEvent.click(sync);
     await expect(
       await within(sources).findByText("All configured connections synced."),
@@ -459,7 +494,9 @@
       canvas.getByRole("region", { name: "Beancount ledger" }),
     );
     await userEvent.click(sidebar.getByRole("button", { name: "History" }));
-    const history = await canvas.findByRole("region", { name: "Import History" });
+    const history = await canvas.findByRole("region", {
+      name: "Import History",
+    });
     await expect(
       await within(history).findByLabelText("Source: Example bank"),
     ).toBeVisible();
@@ -470,11 +507,62 @@
       name: "Accept 1 ready transaction",
     });
     await userEvent.click(accept);
-    await expect(await canvas.findByText("Accepted 1 transaction.")).toBeVisible();
+    await expect(
+      await canvas.findByText("Accepted 1 transaction."),
+    ).toBeVisible();
     const app = appFor(canvasElement);
     const ledger = app.vault.getFileByPath("main.beancount")!;
-    expect(await app.vault.read(ledger)).toContain('import_id: "fixture-coffee"');
-    await userEvent.click(sidebar.getByRole("button", { name: "Bank Sync" }));
-    await canvas.findByRole("region", { name: "Sources" });
+    expect(await app.vault.read(ledger)).toContain(
+      'import_id: "fixture-coffee"',
+    );
+    await userEvent.click(sidebar.getByRole("button", { name: "Brand match" }));
+    const brand = await canvas.findByRole("region", { name: "Brand Match" });
+    await expect(
+      await within(brand).findByRole("combobox", {
+        name: "Brandfetch Logo API client ID",
+      }),
+    ).toHaveTextContent("Brandfetch client ID");
+
+    await userEvent.click(
+      sidebar.getAllByRole("button", { name: "Merchants" }).at(-1)!,
+    );
+    const merchants = within(
+      await canvas.findByRole("region", { name: "Manage Merchants" }),
+    );
+    const pageSize = await merchants.findByRole("combobox", {
+      name: "Records per page",
+    });
+    await userEvent.click(pageSize);
+    await userEvent.click(await portal.findByRole("option", { name: "50" }));
+    await expect(pageSize).toHaveTextContent("50");
+
+    const rules = sidebar.getByRole("button", { name: "Rules" });
+    await waitFor(() =>
+      expect(getComputedStyle(rules).pointerEvents).not.toBe("none"),
+    );
+    await userEvent.click(rules);
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Rule actions" }),
+    );
+    const menu = within(await portal.findByRole("menu"));
+    for (const name of ["Edit", "Run…", "Delete"]) {
+      const icon = menu.getByRole("menuitem", { name }).querySelector("svg")!;
+      expect(icon.getBoundingClientRect().width).toBeLessThanOrEqual(16);
+    }
+    await userEvent.keyboard("{Escape}");
+    const bankSync = sidebar.getByRole("button", { name: "Bank Sync" });
+    await waitFor(() =>
+      expect(getComputedStyle(bankSync).pointerEvents).not.toBe("none"),
+    );
+    await userEvent.click(bankSync);
+    const reopened = within(
+      await canvas.findByRole("region", { name: "Sources" }),
+    );
+    await userEvent.click(
+      await reopened.findByRole("button", { name: "Example bank" }),
+    );
+    await expect(
+      reopened.getByRole("combobox", { name: "API Key for Example bank" }),
+    ).toHaveTextContent("Replacement bank key");
   }}
 />

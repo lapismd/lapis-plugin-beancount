@@ -12,3 +12,7 @@ Local Storybook development uses the Tasks and Docs checkout-scoped supervisor w
 Archive consumer checks cover Studio toolbar commands, direct account editing, and the narrow embedded sidebar.
 
 Bank Sync preview checks use Studio's archived synthetic services. Production evidence requires the persistent host credential and storage contracts.
+
+Bank Sync consumer checks verify scoped secret references and embedded toolbar, select, and menu behavior.
+
+The checkout's Vite preview refreshes optimized dependencies when using a linked Studio archive.

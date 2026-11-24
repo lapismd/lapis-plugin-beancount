@@ -1,6 +1,11 @@
+import { lstatSync } from "node:fs";
 import { hostSingletons } from "./singletons.ts";
 
+const studioScope = new URL("../node_modules/@beancount-js", import.meta.url);
+
 export const optimizePreviewDependencies = {
+  // Relinking a local archive changes real paths without changing the lockfile.
+  force: lstatSync(studioScope, { throwIfNoEntry: false })?.isSymbolicLink() ?? false,
   // Vite's dependency pre-bundler parses raw rune modules before their
   // TypeScript transform. Use the ordinary Svelte pipeline for source exports.
   // Keep everything that constructs an editor extension on the same module

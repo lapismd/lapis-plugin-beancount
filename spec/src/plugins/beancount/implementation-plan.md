@@ -18,7 +18,9 @@ Use Studio’s existing application service UI and its request boundary in the
 Lapis preview. The Bank Sync story uses the same synthetic connectors and
 ledger as Studio’s catalog. The owning preview App retains fixture service
 state across Studio leaf lifetimes and uses the vault’s revision checks for
-ledger writes.
+ledger writes. Synthetic credentials are seeded into App SecretStorage under
+the plugin, vault, and project namespace. The fixture exposes reference labels
+and availability to Studio.
 
 Production needs a Lapis host admission for Beancount application requests and
 a persistent, scoped credential binding. The pinned API’s `SecretStorage` is
