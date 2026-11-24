@@ -15,6 +15,7 @@ if (!/^[a-f0-9]{40}$/.test(revision) || !Array.isArray(packages)) {
 
 const studioImports = [
   "@beancount-js/ui",
+  "@beancount-js/parser",
   "@beancount-js/codemirror-lang-beancount",
 ];
 const archives = new Map();

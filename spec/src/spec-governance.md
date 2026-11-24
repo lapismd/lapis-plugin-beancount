@@ -16,3 +16,5 @@ Bank Sync preview checks use Studio's archived synthetic services. Production ev
 Bank Sync consumer checks verify sidebar action placement, hover feedback, the Review transaction body surface, bundled bank marks, credential actions and their geometry in both field states, scoped updates, stable references, and embedded toolbar, select, and menu behavior.
 
 The checkout's Vite preview refreshes optimized dependencies when using a linked Studio archive.
+
+The isolated Studio archive projection also provides the Studio parser for vault ledger include discovery. The loader uses the same directive parser as standalone Studio.
