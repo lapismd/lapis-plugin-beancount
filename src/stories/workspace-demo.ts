@@ -7,7 +7,7 @@ import { DateTime } from "luxon";
 import manifest from "../../manifest.json";
 import { BeancountPlugin } from "../lib";
 import type { StudioOptions } from "../lib/studio-views";
-import { openingLedger } from "./ledger-fixture";
+import { openingLedger, receiptPath, receiptText } from "./ledger-fixture";
 import { createFixtureSource, fixtureProject } from "./vault-source";
 
 export const storyApps = new WeakMap<HTMLElement, App>();
@@ -71,11 +71,21 @@ export async function bootWorkspace(bankSync = false, selectLedger = false) {
   );
   const now = project.createdAt;
   const vaultId = "beancount-story";
+  const contents = ledger?.contents ?? openingLedger;
+  const files = selectLedger
+    ? {
+        [project.entryFile]:
+          contents + `
+2026-05-03 document Expenses:Groceries "${receiptPath}"
+`,
+        [receiptPath]: receiptText,
+      }
+    : { [project.entryFile]: contents };
   const app = new App({
     version: "0.0.1-story",
     configPath: ".lapis/app.json",
     adapter: new MemoryVaultAdapter(
-      { [project.entryFile]: ledger?.contents ?? openingLedger },
+      files,
       {
         name: "Household",
         vaultId,

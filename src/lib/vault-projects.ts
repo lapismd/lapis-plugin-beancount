@@ -53,6 +53,7 @@ export function createVaultProjects(
       return [...projects];
     },
     loadProject: async (id, signal) => source(id).loadProject(id, signal),
+    resourceUrl: (id, path) => source(id).resourceUrl(id, path),
     saveFile: async (id, path, contents, revision, signal) =>
       source(id).saveFile(id, path, contents, revision, signal),
     addProject(path, signal) {

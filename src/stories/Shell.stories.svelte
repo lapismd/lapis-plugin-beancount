@@ -10,7 +10,7 @@
     BEANCOUNT_SOURCE_VIEW_TYPE,
     BEANCOUNT_STUDIO_VIEW_TYPE,
   } from "../lib";
-  import { ledgerPath, openingLedger } from "./ledger-fixture";
+  import { ledgerPath, openingLedger, receiptPath, receiptText } from "./ledger-fixture";
   import { storyApps } from "./workspace-demo";
   import WorkspaceDemo from "./WorkspaceDemo.svelte";
 
@@ -729,5 +729,7 @@
     await userEvent.click(ledger.getByRole("button", { name: "Open project" }));
     await canvas.findByRole("heading", { name: "Financial dashboard" });
     await expect(ledger.getByRole("button", { name: "Editor" })).toBeVisible();
+    await userEvent.click(await ledger.findByRole("button", { name: receiptPath }));
+    await expect(await canvas.findByText(receiptText)).toBeVisible();
   }}
 />

@@ -1,13 +1,30 @@
 import type { App } from "@lapis-notes/api";
-import { IncludeDirective, parseDocument } from "@beancount-js/parser";
+import { DocumentDirective, IncludeDirective, parseDocument } from "@beancount-js/parser";
 import type { BeancountDataSource } from "@beancount-js/ui/controller";
 
-type LedgerVault = Pick<App["vault"], "getFileByPath" | "read" | "process">;
+type LedgerVault = Pick<App["vault"], "getFileByPath" | "read" | "readBinary" | "process">;
+type VaultLedgerSource = BeancountDataSource & Required<Pick<BeancountDataSource, "resourceUrl">>;
 type Snapshot = Awaited<ReturnType<BeancountDataSource["loadProject"]>>;
+
+const documentTypes: Readonly<Record<string, string>> = {
+  csv: "text/csv",
+  gif: "image/gif",
+  jpeg: "image/jpeg",
+  jpg: "image/jpeg",
+  json: "application/json",
+  md: "text/markdown",
+  pdf: "application/pdf",
+  png: "image/png",
+  svg: "image/svg+xml",
+  txt: "text/plain",
+  webp: "image/webp",
+  yaml: "application/yaml",
+  yml: "application/yaml",
+};
 
 const ledgerExtension = /\.(?:bean|beancount|ledger)$/i;
 
-function resolveLedgerPath(sourcePath: string, reference: string) {
+function resolveVaultPath(sourcePath: string, reference: string) {
   if (!reference || reference.startsWith("/") || /[\\:\x00-\x1f\x7f]/.test(reference)) {
     return;
   }
@@ -28,10 +45,10 @@ function resolveLedgerPath(sourcePath: string, reference: string) {
 export function createVaultLedgerSource(
   vault: LedgerVault,
   project: Snapshot["project"],
-): BeancountDataSource {
+): VaultLedgerSource {
   const { entryFile, id: projectId, updatedAt } = project;
   if (
-    resolveLedgerPath("", entryFile) !== entryFile ||
+    resolveVaultPath("", entryFile) !== entryFile ||
     !ledgerExtension.test(entryFile)
   ) {
     throw new Error("Select a vault-relative Beancount ledger entry.");
@@ -42,6 +59,7 @@ export function createVaultLedgerSource(
     if (id !== projectId) throw new Error("The ledger project is unavailable.");
     const ledgerFiles: Snapshot["ledgerFiles"] = [];
     const issues: Snapshot["issues"] = [];
+    const resources = new Map<string, Snapshot["resources"][number]>();
     const pending = [{ path: entryFile, sourcePath: undefined as string | undefined, referencedPath: undefined as string | undefined }];
     const visited = new Set([entryFile]);
     for (const { path, sourcePath, referencedPath } of pending) {
@@ -72,9 +90,31 @@ export function createVaultLedgerSource(
         attributes: { filename: path },
       });
       for (const directive of directives) {
+        if (directive instanceof DocumentDirective) {
+          const reference = directive.path;
+          const target = resolveVaultPath(path, reference);
+          const visiblePath = target && !target.split("/").some((part) => part.startsWith("."));
+          const file = visiblePath && vault.getFileByPath(target);
+          if (!target || !file) {
+            issues.push({
+              kind: visiblePath ? "missing-resource" : "outside-root",
+              message: `Unable to load ledger document: ${reference}`,
+              sourcePath: path,
+              referencedPath: reference,
+            });
+          } else {
+            resources.set(target, {
+              path: target,
+              mimeType: documentTypes[file.extension.toLowerCase()] ?? "application/octet-stream",
+              size: file.stat.size,
+              updatedAt: new Date(file.stat.mtime).toISOString(),
+            });
+          }
+          continue;
+        }
         if (!(directive instanceof IncludeDirective)) continue;
         const reference = directive.value;
-        const target = resolveLedgerPath(path, reference);
+        const target = resolveVaultPath(path, reference);
         if (!target || !ledgerExtension.test(target) || /[*?[\]]/.test(reference)) {
           issues.push({
             kind: target ? "invalid-reference" : "outside-root",
@@ -96,7 +136,7 @@ export function createVaultLedgerSource(
         revision: contents,
         updatedAt,
       })),
-      resources: [],
+      resources: [...resources.values()],
       issues,
       envKeys: [],
     };
@@ -108,6 +148,26 @@ export function createVaultLedgerSource(
       return [project];
     },
     loadProject,
+    async resourceUrl(id, path) {
+      const snapshot = await loadProject(id);
+      const resource = snapshot.resources.find((item) => item.path === path);
+      const file = resource && vault.getFileByPath(resource.path);
+      if (!resource || !file) throw new Error("The ledger document is unavailable.");
+      const mimeType = resource.mimeType;
+      const bytes = await vault.readBinary(file);
+      const url = URL.createObjectURL(new Blob([bytes], { type: mimeType }));
+      const text = mimeType.startsWith("text/") ||
+        mimeType === "application/json" ||
+        mimeType === "application/yaml"
+        ? new TextDecoder().decode(bytes)
+        : undefined;
+      return {
+        url,
+        mimeType,
+        text,
+        revoke: () => URL.revokeObjectURL(url),
+      };
+    },
     async saveFile(id, path, contents, expectedRevision, signal) {
       const snapshot = await loadProject(id, signal);
       const file = snapshot.ledgerFiles.some((source) => source.path === path)

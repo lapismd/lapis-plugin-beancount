@@ -16,3 +16,6 @@ option "operating_currency" "GBP"
   Expenses:Groceries  50 GBP
   Assets:Current     -50 GBP
 `;
+
+export const receiptPath = "receipts/coffee.txt";
+export const receiptText = "Receipt total: 3 GBP";

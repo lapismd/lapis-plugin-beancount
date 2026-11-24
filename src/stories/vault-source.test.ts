@@ -118,3 +118,48 @@ include "*.beancount"
     expect(files.get(nested)).toBe("; updated\n");
   });
 });
+
+describe("vault ledger documents", () => {
+  it("loads only referenced documents from the ledger directory", async () => {
+    const entry = "finance/main.beancount";
+    const documentPath = "finance/receipts/coffee.txt";
+    const project = { ...fixtureProject, entryFile: entry };
+    const ledger = `2026-01-01 document Expenses:Groceries "receipts/coffee.txt"
+2026-01-01 document Expenses:Groceries "../.env"
+2026-01-01 document Expenses:Groceries "../../outside.txt"
+2026-01-01 document Expenses:Groceries "receipts/missing.txt"
+`;
+    const bytes = new TextEncoder().encode("Receipt total: 3 GBP");
+    const files = new Set([entry, documentPath, ".env", "finance/unrelated.txt"]);
+    const vault = {
+      getFileByPath: (path: string) => files.has(path)
+        ? { path, extension: "txt", stat: { mtime: 0, size: bytes.length } }
+        : null,
+      read: async () => ledger,
+      readBinary: async () => bytes.buffer,
+    };
+    const source = createFixtureSource(
+      vault as unknown as Parameters<typeof createFixtureSource>[0],
+      project,
+    );
+    const snapshot = await source.loadProject(project.id);
+    expect(snapshot.resources).toEqual([{
+      path: documentPath,
+      mimeType: "text/plain",
+      size: bytes.length,
+      updatedAt: new Date(0).toISOString(),
+    }]);
+    expect(snapshot.issues.map(({ kind }) => kind)).toEqual([
+      "outside-root", "outside-root", "missing-resource",
+    ]);
+    const receipt = await source.resourceUrl(project.id, documentPath);
+    try {
+      expect(receipt.text).toBe("Receipt total: 3 GBP");
+      expect(await (await fetch(receipt.url)).text()).toBe("Receipt total: 3 GBP");
+    } finally {
+      receipt.revoke();
+    }
+    await expect(source.resourceUrl(project.id, ".env")).rejects.toThrow("unavailable");
+    await expect(source.resourceUrl(project.id, "finance/unrelated.txt")).rejects.toThrow("unavailable");
+  });
+});
