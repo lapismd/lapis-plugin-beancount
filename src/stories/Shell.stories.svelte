@@ -452,16 +452,63 @@
     const before = app.secretStorage.listSecrets();
     const portal = within(canvasElement.ownerDocument.body);
     expect(within(sources).queryByRole("combobox", { name: "API Key for Example bank" })).toBeNull();
-    await userEvent.click(within(sources).getByRole("button", {
+    const keyField = within(sources).getByRole("group", {
+      name: "API Key for Example bank",
+    });
+    const endpoint = within(sources).getByRole("textbox", {
+      name: "Endpoint for Example bank",
+    });
+    expect(keyField.getBoundingClientRect().width).toBeCloseTo(
+      endpoint.getBoundingClientRect().width,
+      0,
+    );
+    const mask = keyField.querySelector("[data-key-mask]")!;
+    await expect(mask).toBeVisible();
+    await expect(mask).toHaveTextContent("••••••••");
+    await expect(mask).toHaveAttribute("aria-hidden", "true");
+    const updateKey = within(keyField).getByRole("button", {
       name: "Update key (API Key for Example bank)",
-    }));
-    const keyDialog = within(await portal.findByRole("dialog", { name: "Update key" }));
-    const keyValue = keyDialog.getByLabelText("Key value");
+    });
+    await expect(updateKey.querySelector("svg")).toBeVisible();
+    expect(mask.getBoundingClientRect().right).toBeLessThanOrEqual(
+      updateKey.getBoundingClientRect().left,
+    );
+    const previousValues = before.map((id) => app.secretStorage.getSecret(id));
+    const credentials = within(keyField);
+    await userEvent.click(updateKey);
+    let keyValue = await credentials.findByLabelText("Key value");
     await expect(keyValue).toHaveAttribute("type", "password");
+    await expect(keyValue).toHaveValue("");
+    await expect(keyValue).toHaveFocus();
+    expect(keyField.querySelector("[data-key-mask]")).toBeNull();
+    const saveKey = credentials.getByRole("button", { name: "Save" });
+    const cancelKey = credentials.getByRole("button", { name: "Cancel key edit" });
+    await expect(saveKey.querySelector("svg")).toBeVisible();
+    await expect(cancelKey.querySelector("svg")).toBeVisible();
+    expect(keyValue.getBoundingClientRect().right).toBeLessThanOrEqual(
+      saveKey.getBoundingClientRect().left,
+    );
+    expect(keyField.getBoundingClientRect().width).toBeCloseTo(
+      endpoint.getBoundingClientRect().width,
+      0,
+    );
+    await userEvent.type(keyValue, "discarded-test-key");
+    await userEvent.click(cancelKey);
+    const editAgain = await credentials.findByRole("button", {
+      name: "Update key (API Key for Example bank)",
+    });
+    await expect(editAgain).toHaveFocus();
+    await expect(keyField.querySelector("[data-key-mask]")).toHaveTextContent("••••••••");
+    expect(before.map((id) => app.secretStorage.getSecret(id))).toEqual(previousValues);
+    await userEvent.click(editAgain);
+    keyValue = await credentials.findByLabelText("Key value");
+    await expect(keyValue).toHaveValue("");
     const fixtureKey = "synthetic-rotated-bank-key";
     await userEvent.type(keyValue, fixtureKey);
-    await userEvent.click(keyDialog.getByRole("button", { name: "Save key" }));
-    await waitFor(() => expect(portal.queryByRole("dialog", { name: "Update key" })).toBeNull());
+    await userEvent.click(credentials.getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(keyField.querySelector("[data-key-mask]")).toHaveTextContent("••••••••");
+    });
     expect(app.secretStorage.listSecrets()).toEqual(before);
     const stored = before.filter((id) => app.secretStorage.getSecret(id) === fixtureKey);
     expect(stored).toHaveLength(1);
