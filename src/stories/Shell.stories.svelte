@@ -533,6 +533,26 @@
     expect(separators).toHaveLength(2);
     expect(showKey.nextElementSibling).toBe(separators[0]);
     expect(saveKey.nextElementSibling).toBe(separators[1]);
+    const fieldBounds = keyField.getBoundingClientRect();
+    const fieldStyle = getComputedStyle(keyField);
+    const fieldTop = fieldBounds.top + parseFloat(fieldStyle.borderTopWidth);
+    const fieldBottom =
+      fieldBounds.bottom - parseFloat(fieldStyle.borderBottomWidth);
+    const fieldRight =
+      fieldBounds.right - parseFloat(fieldStyle.borderRightWidth);
+    for (const control of [showKey, saveKey, cancelKey, ...separators]) {
+      const bounds = control.getBoundingClientRect();
+      expect(bounds.top).toBeCloseTo(fieldTop, 0);
+      expect(bounds.bottom).toBeCloseTo(fieldBottom, 0);
+    }
+    expect(cancelKey.getBoundingClientRect().right).toBeCloseTo(fieldRight, 0);
+    for (const button of [showKey, saveKey, cancelKey]) {
+      const style = getComputedStyle(button);
+      expect(style.borderTopWidth).toBe("0px");
+      expect(style.borderBottomWidth).toBe("0px");
+    }
+    expect(getComputedStyle(showKey).borderTopLeftRadius).toBe("0px");
+    expect(getComputedStyle(showKey).borderBottomLeftRadius).toBe("0px");
     for (const separator of separators) {
       expect(separator.getBoundingClientRect().width).toBeGreaterThan(0);
     }
