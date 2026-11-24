@@ -220,22 +220,31 @@ function createFixtureCredentials(
   projectId: string,
 ) {
   const prefix = `${manifest.id}-${vaultId.length}-${vaultId}-${projectId.length}-${projectId}-`;
-  const labels = new Map([
-    ["bank", "Example bank key"],
-    ["bank-replacement", "Replacement bank key"],
-    ["provider", "Fixture provider key"],
-    ["brandfetch", "Brandfetch client ID"],
-  ]);
-  for (const name of labels.keys()) {
-    const id = `${prefix}${name}`;
+  type Target = { sourceId: string } | { brandfetch: true };
+  function secretId(target: Target) {
+    if ("brandfetch" in target) return `${prefix}brandfetch`;
+    const source = Array.from(new TextEncoder().encode(target.sourceId), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    return `${prefix}source-${source}`;
+  }
+
+  function referenceFor(target: Target) {
+    return `lapis:${secretId(target)}`;
+  }
+
+  const initialReferences = {
+    bank: referenceFor({ sourceId: "bank" }),
+    provider: referenceFor({ sourceId: "provider" }),
+    brandfetch: referenceFor({ brandfetch: true }),
+  };
+  for (const reference of Object.values(initialReferences)) {
+    const id = reference.slice("lapis:".length);
     app.secretStorage.setSecret(id, `synthetic-${id}`);
   }
   return {
-    initialReferences: {
-      bank: `lapis:${prefix}bank`,
-      provider: `lapis:${prefix}provider`,
-      brandfetch: `lapis:${prefix}brandfetch`,
-    },
+    initialReferences,
+    referenceFor,
     listCredentials(id: string) {
       if (id !== projectId) return [];
       return app.secretStorage
@@ -246,10 +255,12 @@ function createFixtureCredentials(
             id.length > prefix.length &&
             app.secretStorage.getSecret(id)?.trim(),
         )
-        .map((id) => {
-          const name = id.slice(prefix.length);
-          return { value: `lapis:${id}`, label: labels.get(name) ?? name };
-        });
+        .map((id) => ({ value: `lapis:${id}`, label: "Stored key" }));
+    },
+    storeCredential(id: string, target: Target, secret: string) {
+      if (id !== projectId) throw new Error("The project is unavailable.");
+      app.secretStorage.setSecret(secretId(target), secret);
+      return { value: referenceFor(target), label: "Stored key" };
     },
   };
 }

@@ -448,38 +448,27 @@
       name: "Example bank",
     });
     await userEvent.click(bank);
-    const secret = within(sources).getByRole("combobox", {
-      name: "API Key for Example bank",
-    });
-    await expect(secret).toHaveTextContent("Example bank key");
-    expect(
-      within(sources).queryByText("Environment", { exact: true }),
-    ).toBeNull();
-    expect(within(sources).queryByText("Inline", { exact: true })).toBeNull();
-    await userEvent.click(secret);
+    const app = appFor(canvasElement);
+    const before = app.secretStorage.listSecrets();
     const portal = within(canvasElement.ownerDocument.body);
-    await userEvent.click(
-      await portal.findByRole("option", { name: "Replacement bank key" }),
-    );
-    const update = within(sources).getByRole("button", {
-      name: "Update connection",
-    });
-    await waitFor(() =>
-      expect(getComputedStyle(update).pointerEvents).not.toBe("none"),
-    );
+    expect(within(sources).queryByRole("combobox", { name: "API Key for Example bank" })).toBeNull();
+    await userEvent.click(within(sources).getByRole("button", {
+      name: "Update key (API Key for Example bank)",
+    }));
+    const keyDialog = within(await portal.findByRole("dialog", { name: "Update key" }));
+    const keyValue = keyDialog.getByLabelText("Key value");
+    await expect(keyValue).toHaveAttribute("type", "password");
+    const fixtureKey = "synthetic-rotated-bank-key";
+    await userEvent.type(keyValue, fixtureKey);
+    await userEvent.click(keyDialog.getByRole("button", { name: "Save key" }));
+    await waitFor(() => expect(portal.queryByRole("dialog", { name: "Update key" })).toBeNull());
+    expect(app.secretStorage.listSecrets()).toEqual(before);
+    const stored = before.filter((id) => app.secretStorage.getSecret(id) === fixtureKey);
+    expect(stored).toHaveLength(1);
+    const update = within(sources).getByRole("button", { name: "Update connection" });
+    await waitFor(() => expect(getComputedStyle(update).pointerEvents).not.toBe("none"));
     await userEvent.click(update);
     await expect(await within(sources).findByText("Saved.")).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Switch to edit mode" }),
-    );
-    await expect(
-      await within(sources).findByText("Replacement bank key", {
-        selector: '[role="combobox"][aria-label="API key"]',
-      }),
-    ).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Switch to preview mode" }),
-    );
     const sync = await canvas.findByRole("button", {
       name: "Sync all connections",
     });
@@ -510,7 +499,6 @@
     await expect(
       await canvas.findByText("Accepted 1 transaction."),
     ).toBeVisible();
-    const app = appFor(canvasElement);
     const ledger = app.vault.getFileByPath("main.beancount")!;
     expect(await app.vault.read(ledger)).toContain(
       'import_id: "fixture-coffee"',
@@ -518,10 +506,10 @@
     await userEvent.click(sidebar.getByRole("button", { name: "Brand match" }));
     const brand = await canvas.findByRole("region", { name: "Brand Match" });
     await expect(
-      await within(brand).findByRole("combobox", {
-        name: "Brandfetch Logo API client ID",
+      await within(brand).findByRole("button", {
+        name: "Update key (Brandfetch Logo API client ID)",
       }),
-    ).toHaveTextContent("Brandfetch client ID");
+    ).toBeVisible();
 
     await userEvent.click(
       sidebar.getAllByRole("button", { name: "Merchants" }).at(-1)!,
@@ -562,7 +550,7 @@
       await reopened.findByRole("button", { name: "Example bank" }),
     );
     await expect(
-      reopened.getByRole("combobox", { name: "API Key for Example bank" }),
-    ).toHaveTextContent("Replacement bank key");
+      reopened.getByRole("button", { name: "Update key (API Key for Example bank)" }),
+    ).toBeVisible();
   }}
 />
