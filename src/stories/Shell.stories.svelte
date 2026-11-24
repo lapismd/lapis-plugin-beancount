@@ -36,6 +36,23 @@
     .replace("50 GBP", "85 GBP")
     .replace("-50 GBP", "-85 GBP");
 
+  function expectKeyActionsFit(field: HTMLElement, ...controls: Element[]) {
+    const fieldBounds = field.getBoundingClientRect();
+    const fieldStyle = getComputedStyle(field);
+    const top = fieldBounds.top + parseFloat(fieldStyle.borderTopWidth);
+    const bottom = fieldBounds.bottom - parseFloat(fieldStyle.borderBottomWidth);
+    const right = fieldBounds.right - parseFloat(fieldStyle.borderRightWidth);
+    for (const control of controls) {
+      const bounds = control.getBoundingClientRect();
+      expect(bounds.top).toBeCloseTo(top, 0);
+      expect(bounds.bottom).toBeCloseTo(bottom, 0);
+    }
+    expect(controls.at(-1)!.getBoundingClientRect().right).toBeCloseTo(right, 0);
+    const leading = getComputedStyle(controls[0]!);
+    expect(leading.borderTopLeftRadius).toBe("0px");
+    expect(leading.borderBottomLeftRadius).toBe("0px");
+  }
+
   async function expectSidebarGear(button: HTMLElement) {
     const target = button.getBoundingClientRect();
     const icon = button.querySelector("svg")!.getBoundingClientRect();
@@ -508,7 +525,9 @@
     const updateKey = within(keyField).getByRole("button", {
       name: "Update key (API Key for Example bank)",
     });
-    expect(updateKey.querySelector("svg")).toBeNull();
+    await expect(updateKey.querySelector("svg.lucide-square-pen")).toBeVisible();
+    await expect(updateKey).toHaveAttribute("data-variant", "secondary");
+    expectKeyActionsFit(keyField, updateKey);
     expect(mask.getBoundingClientRect().right).toBeLessThanOrEqual(
       updateKey.getBoundingClientRect().left,
     );
@@ -533,26 +552,12 @@
     expect(separators).toHaveLength(2);
     expect(showKey.nextElementSibling).toBe(separators[0]);
     expect(saveKey.nextElementSibling).toBe(separators[1]);
-    const fieldBounds = keyField.getBoundingClientRect();
-    const fieldStyle = getComputedStyle(keyField);
-    const fieldTop = fieldBounds.top + parseFloat(fieldStyle.borderTopWidth);
-    const fieldBottom =
-      fieldBounds.bottom - parseFloat(fieldStyle.borderBottomWidth);
-    const fieldRight =
-      fieldBounds.right - parseFloat(fieldStyle.borderRightWidth);
-    for (const control of [showKey, saveKey, cancelKey, ...separators]) {
-      const bounds = control.getBoundingClientRect();
-      expect(bounds.top).toBeCloseTo(fieldTop, 0);
-      expect(bounds.bottom).toBeCloseTo(fieldBottom, 0);
-    }
-    expect(cancelKey.getBoundingClientRect().right).toBeCloseTo(fieldRight, 0);
+    expectKeyActionsFit(keyField, showKey, ...separators, saveKey, cancelKey);
     for (const button of [showKey, saveKey, cancelKey]) {
       const style = getComputedStyle(button);
       expect(style.borderTopWidth).toBe("0px");
       expect(style.borderBottomWidth).toBe("0px");
     }
-    expect(getComputedStyle(showKey).borderTopLeftRadius).toBe("0px");
-    expect(getComputedStyle(showKey).borderBottomLeftRadius).toBe("0px");
     for (const separator of separators) {
       expect(separator.getBoundingClientRect().width).toBeGreaterThan(0);
     }
