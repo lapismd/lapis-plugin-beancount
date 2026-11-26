@@ -23,3 +23,5 @@ The vault selection story uses the packaged plugin lifecycle and starts with an 
 The packaged shell declares its shared Svelte, Lapis, and CodeMirror libraries as peers.
 The vault selection story also opens a referenced text document through the packaged resource viewer.
 The revision-conflict story checks editor refresh through the real Lapis vault event bridge.
+
+The editor stories verify that the Lapis monospace font loads in both Beancount editor routes.

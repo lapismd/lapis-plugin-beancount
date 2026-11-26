@@ -134,7 +134,18 @@
     return editor;
   }
 
+  async function expectLapisMono(view: EditorView) {
+    const [font] = await view.dom.ownerDocument.fonts.load('14px "Source Code Pro Variable"');
+    expect(font?.status).toBe("loaded");
+    expect(getComputedStyle(view.contentDOM).fontFamily).toMatch(/^"Source Code Pro Variable"/);
+    const lineNumbers = view.dom.querySelector(".cm-lineNumbers")!;
+    expect(getComputedStyle(lineNumbers).fontFamily).toBe(
+      getComputedStyle(view.contentDOM).fontFamily,
+    );
+  }
+
   async function useAccountPicker(editor: HTMLElement, view: EditorView) {
+    await expectLapisMono(view);
     const source = view.state.doc.toString();
     const account = "Expenses:Groceries";
     const from = source.lastIndexOf(account);

@@ -5,6 +5,7 @@ import "@lapismd/design-core/storybook.css";
 import { syncCatalogStoryLayout } from "@lapismd/design-core/storybook/catalog-layout";
 import "@lapismd/design-core/themes/lapis.css";
 import "@lapis-notes/ui/theme.css";
+import "./preview.css";
 
 const preview: Preview = {
   tags: ["test"],

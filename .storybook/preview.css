@@ -1,0 +1,3 @@
+:root[data-ui-theme] {
+  --font-mono: var(--studio-font-mono);
+}
