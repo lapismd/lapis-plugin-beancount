@@ -10,6 +10,8 @@
     BEANCOUNT_SOURCE_VIEW_TYPE,
     BEANCOUNT_STUDIO_VIEW_TYPE,
   } from "../lib";
+  import { demoProject } from "@beancount-js/ui/catalog-fixtures";
+  import { fixtureCredentialName, fixtureCredentialTargets } from "./fixture-credentials";
   import { ledgerPath, openingLedger, receiptPath, receiptText } from "./ledger-fixture";
   import { storyApps } from "./workspace-demo";
   import WorkspaceDemo from "./WorkspaceDemo.svelte";
@@ -520,7 +522,13 @@
     });
     await userEvent.click(bank);
     const app = appFor(canvasElement);
-    const before = app.secretStorage.listSecrets();
+    const secrets = app.plugins.plugins.get("beancount")!.secrets;
+    const projectId = demoProject().project.id;
+    const bankSlot = fixtureCredentialName(projectId, fixtureCredentialTargets.bank);
+    const slots = Object.values(fixtureCredentialTargets).map((target) =>
+      fixtureCredentialName(projectId, target),
+    );
+    const readFixtureKeys = () => Promise.all(slots.map((slot) => secrets.get(slot)));
     const portal = within(canvasElement.ownerDocument.body);
     expect(within(sources).queryByRole("combobox", { name: "API Key for Example bank" })).toBeNull();
     const keyField = within(sources).getByRole("group", {
@@ -546,7 +554,7 @@
     expect(mask.getBoundingClientRect().right).toBeLessThanOrEqual(
       updateKey.getBoundingClientRect().left,
     );
-    const previousValues = before.map((id) => app.secretStorage.getSecret(id));
+    const previousValues = await readFixtureKeys();
     const credentials = within(keyField);
     await userEvent.click(updateKey);
     let keyValue = await credentials.findByLabelText("Key value");
@@ -600,7 +608,7 @@
     });
     await expect(editAgain).toHaveFocus();
     await expect(keyField.querySelector("[data-key-mask]")).toHaveTextContent("••••••••");
-    expect(before.map((id) => app.secretStorage.getSecret(id))).toEqual(previousValues);
+    expect(await readFixtureKeys()).toEqual(previousValues);
     await userEvent.click(editAgain);
     keyValue = await credentials.findByLabelText("Key value");
     await expect(keyValue).toHaveValue("");
@@ -611,9 +619,9 @@
     await waitFor(() => {
       expect(keyField.querySelector("[data-key-mask]")).toHaveTextContent("••••••••");
     });
-    expect(app.secretStorage.listSecrets()).toEqual(before);
-    const stored = before.filter((id) => app.secretStorage.getSecret(id) === fixtureKey);
-    expect(stored).toHaveLength(1);
+    expect(await readFixtureKeys()).toEqual(
+      previousValues.map((value, index) => slots[index] === bankSlot ? fixtureKey : value),
+    );
     const update = within(sources).getByRole("button", { name: "Update connection" });
     await waitFor(() => expect(getComputedStyle(update).pointerEvents).not.toBe("none"));
     await userEvent.click(update);

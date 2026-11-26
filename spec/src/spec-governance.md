@@ -25,3 +25,5 @@ The vault selection story also opens a referenced text document through the pack
 The revision-conflict story checks editor refresh through the real Lapis vault event bridge.
 
 The editor stories verify that the Lapis monospace font loads in both Beancount editor routes.
+
+The archive consumer checks exercise the published Lapis API’s admitted plugin credential interface.
