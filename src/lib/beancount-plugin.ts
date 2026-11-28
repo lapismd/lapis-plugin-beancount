@@ -33,6 +33,7 @@ const MANIFEST: PluginManifest = {
   minAppVersion: "0.0.1",
   description: "Beancount Studio for Lapis Notes ledger workspaces",
   author: "Lapis Notes",
+  requiredCapabilities: ["plugin:secrets"],
 };
 
 export class BeancountPlugin extends Plugin {

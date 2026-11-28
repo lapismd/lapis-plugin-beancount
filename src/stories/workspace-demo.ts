@@ -1,4 +1,9 @@
-import { App, MemoryAppDatabase, MemoryVaultAdapter } from "@lapis-notes/api";
+import {
+  App,
+  MemoryAppDatabase,
+  MemoryVaultAdapter,
+  type PluginManifest,
+} from "@lapis-notes/api";
 import {
   createApplicationServices,
   demoProject,
@@ -17,6 +22,10 @@ import { createFixtureSource, fixtureProject } from "./vault-source";
 export const storyApps = new WeakMap<HTMLElement, App>();
 
 export async function bootWorkspace(bankSync = false, selectLedger = false) {
+  const runtimeManifest: PluginManifest = {
+    ...manifest,
+    requiredCapabilities: bankSync ? ["plugin:secrets"] : [],
+  };
   const bank = bankSync ? demoProject() : undefined;
   const project = bank?.project ?? fixtureProject;
   const ledger = bank?.ledgerFiles.find(
@@ -78,9 +87,7 @@ export async function bootWorkspace(bankSync = false, selectLedger = false) {
           constructor(owner: App) {
             super(
               owner,
-              bankSync
-                ? { ...manifest, requiredCapabilities: ["plugin:secrets"] }
-                : manifest,
+              runtimeManifest,
               selectLedger ? undefined : demo,
             );
             beancount = this;

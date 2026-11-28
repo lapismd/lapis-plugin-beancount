@@ -27,3 +27,4 @@ The revision-conflict story checks editor refresh through the real Lapis vault e
 The editor stories verify that the Lapis monospace font loads in both Beancount editor routes.
 
 The archive consumer checks exercise the published Lapis API’s admitted plugin credential interface.
+The packaged manifest and runtime fallback request the same `plugin:secrets` capability exercised by the Bank Sync consumer.
