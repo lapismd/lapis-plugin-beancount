@@ -11,6 +11,8 @@ settings. Opening a `.beancount` file opens a separate Lapis source editor.
 Both editors provide Beancount highlighting, the posting alignment line, and
 Studio’s inline pickers.
 
+[![Beancount ledger dashboard embedded in the Lapis Notes app shell](registry-assets/banner.full.webp)](https://lapismd.github.io/lapis-plugin-beancount/iframe.html?id=plugins-beancount-registry-screenshots--ledger-dashboard&viewMode=story)
+
 [Open the full Beancount app shell in Storybook](https://lapismd.github.io/lapis-plugin-beancount/?path=/story/plugins-beancount-registry-screenshots--ledger-dashboard), or review the deterministic Bank Sync frame under **Plugins / Beancount / Registry Screenshots**.
 
 The [specification](spec/src/plugins/beancount/index.md) covers the plugin contract. The [implementation plan](spec/src/plugins/beancount/implementation-plan.md) describes the preview, vault integration, and distribution milestones.
