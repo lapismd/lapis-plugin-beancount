@@ -1,10 +1,17 @@
 # Lapis Notes Beancount plugin
 
+[![CI](https://github.com/lapismd/lapis-plugin-beancount/actions/workflows/ci.yml/badge.svg)](https://github.com/lapismd/lapis-plugin-beancount/actions/workflows/ci.yml)
+[![Storybook Pages](https://github.com/lapismd/lapis-plugin-beancount/actions/workflows/publish-storybook-pages.yml/badge.svg)](https://github.com/lapismd/lapis-plugin-beancount/actions/workflows/publish-storybook-pages.yml)
+[![npm](https://img.shields.io/npm/v/@lapis-notes/lapis-plugin-beancount.svg)](https://www.npmjs.com/package/@lapis-notes/lapis-plugin-beancount)
+[![Storybook](https://img.shields.io/badge/Storybook-full%20app%20shell-ff4785?logo=storybook&logoColor=white)](https://lapismd.github.io/lapis-plugin-beancount/?path=/story/plugins-beancount-registry-screenshots--ledger-dashboard)
+
 A local preview that mounts the full Beancount Studio application in a Lapis
 Notes workspace tab. The default left sidebar shows ledger navigation and
 settings. Opening a `.beancount` file opens a separate Lapis source editor.
 Both editors provide Beancount highlighting, the posting alignment line, and
 Studio’s inline pickers.
+
+[Open the full Beancount app shell in Storybook](https://lapismd.github.io/lapis-plugin-beancount/?path=/story/plugins-beancount-registry-screenshots--ledger-dashboard), or review the deterministic Bank Sync frame under **Plugins / Beancount / Registry Screenshots**.
 
 The [specification](spec/src/plugins/beancount/index.md) covers the plugin contract. The [implementation plan](spec/src/plugins/beancount/implementation-plan.md) describes the preview, vault integration, and distribution milestones.
 
