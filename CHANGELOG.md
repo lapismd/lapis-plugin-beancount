@@ -1,5 +1,11 @@
 # @lapis-notes/lapis-plugin-beancount
 
+## 0.1.2
+
+### Patch Changes
+
+- 9337721: Refresh the governed registry media with the hosted Ubuntu capture used by the release gate.
+
 ## 0.1.1
 
 ### Patch Changes
