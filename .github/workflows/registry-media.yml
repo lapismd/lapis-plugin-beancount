@@ -1,0 +1,60 @@
+name: Registry media
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/registry-media.yml"
+      - ".storybook/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "registry-assets/**"
+      - "registry.json"
+      - "scripts/registry-media.mjs"
+      - "scripts/vendor/lapis-plugins/scripts/registry-media-compositor.mjs"
+      - "src/**/*.stories.*"
+      - "src/**/*.svelte"
+      - "src/**/*.ts"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beancount-registry-media-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    name: Reproduce registry media
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies --ignore-pnpmfile
+      - run: pnpm exec playwright install chromium
+      - run: pnpm registry:media:capture
+      - id: comparison
+        name: Compare committed and reproduced media
+        run: |
+          if git diff --quiet -- registry-assets; then
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- registry-assets
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: registry-media-${{ github.sha }}
+          path: registry-assets
+          if-no-files-found: error
+          retention-days: 7
+      - if: steps.comparison.outputs.stale == 'true'
+        run: |
+          echo "Committed registry media differs from the governed Ubuntu capture." >&2
+          exit 1

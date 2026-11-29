@@ -18,4 +18,14 @@ test("approved published releases dispatch registry submissions", async () => {
   expect(workflow).toContain("pnpm exec playwright install chromium");
   expect(workflow).toContain("registry:publish");
 });
+test("hosted registry media capture retains reproducible output", async () => {
+  const workflow = await readFile(
+    ".github/workflows/registry-media.yml",
+    "utf8",
+  );
+  expect(workflow).toContain("pnpm registry:media:capture");
+  expect(workflow).toContain("git diff --quiet -- registry-assets");
+  expect(workflow).toContain("if: always()");
+  expect(workflow).toContain("path: registry-assets");
+});
 
