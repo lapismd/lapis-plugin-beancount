@@ -9,7 +9,7 @@
   ],
   "documentationUrl": "https://github.com/lapismd/lapis-plugin-beancount#readme",
   "appearance": {
-    "icon": "book-open",
+    "icon": "table-2",
     "accent": "#2563EB"
   },
   "media": {
