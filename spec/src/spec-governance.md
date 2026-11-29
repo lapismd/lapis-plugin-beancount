@@ -11,7 +11,7 @@
 | LPB-SPEC-007 | The official registry release MUST build an installable ESM runtime as `main.mjs` with `styles.css` and a byte-identical manifest. The runtime MUST bundle Studio while externalizing only public Web host modules declared in `manifest.json`; its build MUST reject undeclared bare imports. |
 | LPB-SPEC-008 | Registry publication MUST use registry-admitted source metadata and appearance values, deterministic light and dark media from the governed Storybook stories, a deterministic signed `.lapis-plugin` archive, an immutable SHA-256 receipt, an exact-source stable GitHub release, and verified `plugin_release` dispatch to `lapismd/plugin-registry`. Registry qualification MUST install the selected Playwright Chromium before media capture. Pull requests that can affect registry media MUST reproduce it on hosted Ubuntu, retain the exact generated assets for diagnosis, fail closed when committed bytes drift, and publish those retained bytes unchanged. Qualification MUST retain and upload the candidate directly from the immutable release source rather than relying on an unrelated preview-validation directory. Production signing and dispatch MUST require the protected `registry-production` environment and explicit approval variable; dry runs MUST remain read-only. |
 
-Release package and runtime manifest version: `0.1.2`.
+Release package and runtime manifest version: `0.1.3`.
 
 Local Storybook development uses the Tasks and Docs checkout-scoped supervisor with Vite source watching and a verified Studio archive link. Validation and static builds use a fixed source snapshot.
 

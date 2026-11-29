@@ -1,5 +1,11 @@
 # @lapis-notes/lapis-plugin-beancount
 
+## 0.1.3
+
+### Patch Changes
+
+- 4aa137b: Use the registry-supported table icon for the Beancount catalog entry.
+
 ## 0.1.2
 
 ### Patch Changes
