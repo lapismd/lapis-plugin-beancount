@@ -23,7 +23,7 @@ export const storyApps = new WeakMap<HTMLElement, App>();
 
 export async function bootWorkspace(bankSync = false, selectLedger = false) {
   const runtimeManifest: PluginManifest = {
-    ...manifest,
+    ...(manifest as PluginManifest),
     requiredCapabilities: bankSync ? ["plugin:secrets"] : [],
   };
   const bank = bankSync ? demoProject() : undefined;
