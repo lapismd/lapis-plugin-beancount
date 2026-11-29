@@ -65,6 +65,7 @@ jobs:
         working-directory: release-source
         run: |
           pnpm install --frozen-lockfile --ignore-pnpmfile
+          pnpm exec playwright install chromium
       - name: Select the exact source and qualify registry artifacts in Docker
         if: steps.source.outputs.ready == 'true'
         working-directory: release-source
