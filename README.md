@@ -24,11 +24,10 @@ plan.
 
 ## Run the preview
 
-1. Install Studio's frozen workspace dependencies in the adjacent Studio repository and check out the committed embedding changes.
-2. Run `pnpm install --frozen-lockfile --strict-peer-dependencies --ignore-pnpmfile` here.
-3. Run `pnpm archive:pack`. It builds the Studio package closure and prints the path to its archive receipt. Pass a Studio checkout path as an argument if it lives elsewhere.
-4. Run `pnpm preview:dev -- <archives.json>` and open [Storybook](http://127.0.0.1:6006/). The verified Studio install is linked into the checkout. Storybook uses the same Vite dev supervisor as Tasks and Docs and watches the checkout directly. Use `pnpm storybook:stop` and `pnpm storybook:restart` to manage the server. Set `STORYBOOK_PORT` in `.env.storybook.local` to override the default port. Stop Storybook before changing the Studio archive receipt. Find **Plugins / Beancount / Shell**.
+1. Run `pnpm install --frozen-lockfile --strict-peer-dependencies --ignore-pnpmfile`.
+2. Run `pnpm storybook` and open [Storybook](http://127.0.0.1:6006/). The shared Lapis supervisor runs Vite against this checkout and reloads source changes automatically.
+3. Use `pnpm storybook:stop` and `pnpm storybook:restart` to manage the server. Set `STORYBOOK_PORT` in `.env.storybook.local` to override the default port. Find **Plugins / Beancount / Shell**.
 
-`pnpm preview:validate -- <archives.json>` runs the archive-backed quality, unit, package, interaction, accessibility, and static-build checks. `pnpm preview:build -- <archives.json>` runs the static build by itself. Both default to the pinned Lapis CI image on a local Docker engine. Set `LAPIS_BEANCOUNT_DOCKER_CONTEXT` to select the local engine or `LAPIS_BEANCOUNT_VALIDATION_RUNTIME=native` to run the isolated checks on this machine. The runner prints the checkout location, which contains the archive receipt, installed lockfile, and any static output. Run `pnpm spec:check` from the source checkout for the history-aware spec-first check.
+Run `pnpm spec:check`, `pnpm check`, `pnpm test`, `pnpm test:storybook`, and `pnpm build-storybook` for the same specification, quality, unit, interaction, accessibility, and static catalog lanes enforced in CI. The plugin consumes the published `@beancount-js` package graph; the older archive path is migration-only and is not part of hosted or release qualification.
 
-The archived Studio accounting engine is GPL-2.0-only. Keep the preview local pending distribution clearance. The prepared GitHub workflow requires a reachable Studio revision and `BEANCOUNT_PREVIEW_DISTRIBUTION_APPROVED=true` before hosted archive builds or Pages. The npm release readiness job also requires registry-only dependencies and an explicit publication setting.
+The embedded Studio accounting engine and this package are GPL-2.0-only. npm releases use Changesets and trusted publishing from the protected `npm-production` environment with provenance and registry receipt verification.

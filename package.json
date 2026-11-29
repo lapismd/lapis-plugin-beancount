@@ -1,12 +1,15 @@
 {
   "name": "@lapis-notes/lapis-plugin-beancount",
   "version": "0.1.0",
-  "private": true,
   "description": "Beancount Studio workspace for Lapis Notes",
+  "license": "GPL-2.0-only",
   "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lapismd/lapis-plugin-beancount.git"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "packageManager": "pnpm@10.32.1",
   "engines": {
@@ -33,7 +36,26 @@
     "archive:pack": "node scripts/pack-studio.mjs",
     "preview:validate": "node scripts/preview.mjs validate",
     "preview:build": "node scripts/preview.mjs build",
-    "preview:dev": "node scripts/preview.mjs dev"
+    "preview:dev": "node scripts/preview.mjs dev",
+    "changeset": "changeset",
+    "release:version": "changeset version",
+    "release:publish": "changeset publish",
+    "release:verify": "node scripts/verify-published-package.mjs"
+  },
+  "dependencies": {
+    "@beancount-js/beancount": "0.1.0",
+    "@beancount-js/beangulp": "0.1.0",
+    "@beancount-js/beanquery": "0.1.0",
+    "@beancount-js/codemirror-lang-beancount": "0.1.0",
+    "@beancount-js/connector-lunchflow": "0.1.0",
+    "@beancount-js/connector-monzo": "0.1.0",
+    "@beancount-js/connector-starling": "0.1.0",
+    "@beancount-js/filters": "0.1.0",
+    "@beancount-js/parser": "0.1.0",
+    "@beancount-js/server": "0.1.0",
+    "@beancount-js/ui": "0.1.0",
+    "@beancount-js/web": "0.1.0",
+    "@beancount-js/workspace": "0.1.0"
   },
   "peerDependencies": {
     "@codemirror/language": "6.13.1",
@@ -44,6 +66,7 @@
     "svelte": "5.56.10"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.1.0",
     "@codemirror/autocomplete": "6.20.4",
     "@codemirror/commands": "6.11.1",
     "@codemirror/lang-markdown": "6.5.2",
@@ -98,7 +121,12 @@
   },
   "files": [
     "dist",
-    "manifest.json"
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.stories.*",
+    "manifest.json",
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     ".": {
