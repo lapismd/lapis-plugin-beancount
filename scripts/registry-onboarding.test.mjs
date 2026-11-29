@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 test("standalone source declares registry media at the repository root", async () => {
   const source = JSON.parse(await readFile("registry.json", "utf8"));
   expect(source.schemaVersion).toBe(2);
+  expect(source.appearance.icon).toBe("table-2");
   expect(source.media.banner.capture.storyId).toContain("registry-screenshots");
   expect(source.gallery.length).toBeGreaterThan(0);
   const manifest = JSON.parse(await readFile("manifest.json", "utf8"));
