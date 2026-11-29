@@ -14,4 +14,4 @@
 | LPB-SPEC-001 | Implemented | `pnpm spec:check` validates the requirement set, evidence, and build. |
 | LPB-SPEC-002 | Implemented | The mapped spec-first validator covers product, Storybook, package, and workflow paths. |
 | LPB-SPEC-003 | Implemented | Spec-validator checks metadata-only mirrors and navigation order. |
-| LPB-SPEC-004 | Planned | The prepared CI, Pages, and registry-readiness workflows pass actionlint. Hosted activation awaits distribution clearance. |
+| LPB-SPEC-004 | Planned | Failed main run `46240421530` identified missing Studio approval variables and Git ownership rejection in the specification container. The repository now approves exact public Studio revision `30b8b3be79a0680d0a00ce73554771c1a11bd056`, and CI admits only `GITHUB_WORKSPACE` for Git-backed specification discovery. A fresh hosted run and the remaining Pages and release gates are pending. |

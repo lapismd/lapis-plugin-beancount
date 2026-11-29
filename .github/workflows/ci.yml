@@ -70,6 +70,8 @@ jobs:
           fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies --ignore-pnpmfile
+      - name: Admit the Actions checkout for specification discovery
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: pnpm spec:check
 
   preview:
