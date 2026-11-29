@@ -16,6 +16,8 @@ test("approved published releases dispatch registry submissions", async () => {
   expect(workflow).toContain("workflow_dispatch:");
   expect(workflow).toContain("registry-production");
   expect(workflow).toContain("pnpm exec playwright install chromium");
+  expect(workflow).toContain("path: release-source/.release/registry/");
+  expect(workflow).not.toContain(".local/validation/runs");
   expect(workflow).toContain("registry:publish");
 });
 test("hosted registry media capture retains reproducible output", async () => {
