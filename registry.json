@@ -1,0 +1,91 @@
+{
+  "$schema": "https://registry.lapis.md/schemas/plugin-source.schema.json",
+  "schemaVersion": 2,
+  "categories": ["finance", "productivity"],
+  "highlights": [
+    "Work with Beancount ledgers inside the full Lapis workspace.",
+    "Edit .beancount files with account completion, alignment and diagnostics.",
+    "Review locally persisted bank imports with plugin-scoped credentials."
+  ],
+  "documentationUrl": "https://github.com/lapismd/lapis-plugin-beancount#readme",
+  "appearance": {
+    "icon": "book-open",
+    "accent": "#2563EB"
+  },
+  "media": {
+    "banner": {
+      "alt": "Beancount ledger dashboard in the full Lapis workspace with account navigation and balance charts.",
+      "images": {
+        "preview": { "path": "registry-assets/banner.preview.webp" },
+        "full": { "path": "registry-assets/banner.full.webp" },
+        "light": { "path": "registry-assets/banner.light.webp" },
+        "dark": { "path": "registry-assets/banner.dark.webp" }
+      },
+      "capture": {
+        "storyId": "plugins-beancount-registry-screenshots--ledger-dashboard",
+        "focus": "full-shell"
+      }
+    },
+    "overview": {
+      "alt": "Beancount Bank Sync settings in Lapis with connected providers and plugin-scoped credential controls.",
+      "images": {
+        "preview": { "path": "registry-assets/overview.preview.webp" },
+        "full": { "path": "registry-assets/overview.full.webp" },
+        "light": { "path": "registry-assets/overview.light.webp" },
+        "dark": { "path": "registry-assets/overview.dark.webp" }
+      },
+      "capture": {
+        "storyId": "plugins-beancount-registry-screenshots--bank-sync",
+        "focus": "full-shell"
+      }
+    }
+  },
+  "gallery": [
+    {
+      "id": "ledger",
+      "alt": "Beancount ledger dashboard in the full Lapis workspace with account navigation and balance charts.",
+      "images": {
+        "preview": { "path": "registry-assets/gallery/ledger.preview.webp" },
+        "full": { "path": "registry-assets/gallery/ledger.full.webp" },
+        "light": { "path": "registry-assets/gallery/ledger.light.webp" },
+        "dark": { "path": "registry-assets/gallery/ledger.dark.webp" }
+      },
+      "capture": {
+        "storyId": "plugins-beancount-registry-screenshots--ledger-dashboard",
+        "focus": "full-shell"
+      },
+      "card": {
+        "headline": [
+          { "text": "Your ledger", "tone": "neutral" },
+          { "text": "inside Lapis", "tone": "violet" }
+        ],
+        "description": [
+          { "text": "Accounts, charts and source stay together.", "tone": "neutral" }
+        ]
+      }
+    },
+    {
+      "id": "bank-sync",
+      "alt": "Beancount Bank Sync settings in Lapis with connected providers and plugin-scoped credential controls.",
+      "images": {
+        "preview": { "path": "registry-assets/gallery/bank-sync.preview.webp" },
+        "full": { "path": "registry-assets/gallery/bank-sync.full.webp" },
+        "light": { "path": "registry-assets/gallery/bank-sync.light.webp" },
+        "dark": { "path": "registry-assets/gallery/bank-sync.dark.webp" }
+      },
+      "capture": {
+        "storyId": "plugins-beancount-registry-screenshots--bank-sync",
+        "focus": "full-shell"
+      },
+      "card": {
+        "headline": [
+          { "text": "Bring bank activity", "tone": "neutral" },
+          { "text": "under review", "tone": "violet" }
+        ],
+        "description": [
+          { "text": "Local records and Lapis-owned secrets.", "tone": "neutral" }
+        ]
+      }
+    }
+  ]
+}

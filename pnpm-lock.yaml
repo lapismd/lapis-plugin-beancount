@@ -105,6 +105,9 @@ importers:
       '@fontsource-variable/dm-sans':
         specifier: ^5.2.8
         version: 5.3.0
+      '@fontsource-variable/inter':
+        specifier: 5.3.0
+        version: 5.3.0
       '@fontsource-variable/source-code-pro':
         specifier: 5.2.7
         version: 5.2.7
@@ -126,6 +129,9 @@ importers:
       '@lapismd/spec-validator':
         specifier: 0.2.1
         version: 0.2.1
+      '@lapismd/storybook-addon-visual-delta':
+        specifier: 0.1.5
+        version: 0.1.5(playwright@1.65.1)(react@19.2.8)(storybook@10.6.7(@types/react@19.3.0)(react@19.2.8))(svelte@5.56.10)(vite@6.4.6(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.32.0)(sass@1.101.0)(tsx@4.23.15)(yaml@2.9.1))
       '@lezer/common':
         specifier: 1.5.5
         version: 1.5.5
@@ -189,9 +195,15 @@ importers:
       bits-ui:
         specifier: 2.20.2
         version: 2.20.2(@internationalized/date@3.12.4)(svelte@5.56.10)
+      clsx:
+        specifier: 2.1.1
+        version: 2.1.1
       es-module-lexer:
         specifier: ^1.7.0
         version: 1.7.0
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.3
       luxon:
         specifier: 3.7.2
         version: 3.7.2
@@ -210,6 +222,9 @@ importers:
       sass:
         specifier: 1.101.0
         version: 1.101.0
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@22.20.5)
       storybook:
         specifier: 10.6.7
         version: 10.6.7(@types/react@19.3.0)(react@19.2.8)
@@ -231,6 +246,9 @@ importers:
       vitest:
         specifier: 4.1.12
         version: 4.1.12(@types/node@22.20.5)(@vitest/browser-playwright@4.1.12)(vite@6.4.6(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.32.0)(sass@1.101.0)(tsx@4.23.15)(yaml@2.9.1))
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
 packages:
 
@@ -855,6 +873,9 @@ packages:
   '@fontsource-variable/dm-sans@5.3.0':
     resolution: {integrity: sha512-BpUG5bqePiDFMBM4ZtLSlPdAIOM990uB1dlXzIf4aw21yQR7BmykedLXXXMqGWsR18aMLOsbWccwJNh3ztTQaA==}
 
+  '@fontsource-variable/inter@5.3.0':
+    resolution: {integrity: sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==}
+
   '@fontsource-variable/source-code-pro@5.2.7':
     resolution: {integrity: sha512-kZ0VNwnhvSA7vu5MaiO52eicQ4zC+k+8HBLZb+1js0MK/RngLy25NEUFB1y/AKd0ZMwru88T433QBcFf9m/huw==}
 
@@ -1145,6 +1166,23 @@ packages:
     resolution: {integrity: sha512-aHLByppZkay1axSm8KvCwOJz0si8aDyZBXDGWW+d2VQw+66f1KLimw2rEMjYIpLdoSG9+yN5Kd1MKlAJw7xUVw==}
     engines: {node: '>=22'}
     hasBin: true
+
+  '@lapismd/storybook-addon-visual-delta@0.1.5':
+    resolution: {integrity: sha512-psAM/V+C8BsrLpINIyioHM1j2uWe/nMBG3lbPlD97AeUsoddsClVmMuoYZn/UbVcBV9ce39Ka1UqLMkMXCo1xg==}
+    hasBin: true
+    peerDependencies:
+      playwright: '*'
+      react: '*'
+      storybook: '*'
+      svelte: 5.56.10
+      vite: '*'
+    peerDependenciesMeta:
+      playwright:
+        optional: true
+      svelte:
+        optional: true
+      vite:
+        optional: true
 
   '@lezer/common@1.5.5':
     resolution: {integrity: sha512-Pw7PVCndruF1pb3ebCxpSVpkMHSDjwRCLcTRw+RizUKco5QbWylwq2g4lnG/RYN7yTTQDXE9F77MwtkAyphrjg==}
@@ -2971,6 +3009,9 @@ packages:
     resolution: {integrity: sha512-KmXvQAXwcAHV+muzbIwoJ23niEB5nMoDVr9WcRkU8mvjUECm/1+7v4Jgp7P7a+H6MLFrh+vXrGonGrGS+RQfkA==}
     engines: {node: '>=16.9.0'}
 
+  html-to-image@1.11.13:
+    resolution: {integrity: sha512-cuOPoI7WApyhBElTTb9oqsawRvZ0rHhaHwghRLlTuffoD1B2aDemlCruLeZrUIIdvG7gs9xeELEPm6PhuASqrg==}
+
   html-void-elements@3.0.0:
     resolution: {integrity: sha512-bEqo66MRXsUGxWHV5IP0PUiAWwoEjba4VCzg0LjFJBpchPaTfyfCKTG6bc5F8ucKec3q5y6qOdGyYTSBEvhCrg==}
 
@@ -3553,6 +3594,10 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
+
+  pixelmatch@8.0.0:
+    resolution: {integrity: sha512-cIqOLfh5k52us715qf3B3+kTOxZv+WDv77HN7xokLScYQGYQHi4m/ynoDIPpvF2LvCyUJGyvzY64i0QCXtzu1g==}
+    hasBin: true
 
   pkce-challenge@5.0.1:
     resolution: {integrity: sha512-wQ0b/W4Fr01qtpHlqSqspcj3EhBvimsdh0KlHhH8HRZnMsEa0ea2fTULOXOS9ccQr3om+GcGRk4e+isrZWV8qQ==}
@@ -5172,6 +5217,8 @@ snapshots:
 
   '@fontsource-variable/dm-sans@5.3.0': {}
 
+  '@fontsource-variable/inter@5.3.0': {}
+
   '@fontsource-variable/source-code-pro@5.2.7': {}
 
   '@fontsource-variable/source-code-pro@5.3.1': {}
@@ -5607,6 +5654,19 @@ snapshots:
     dependencies:
       jiti: 2.7.0
       typescript: 5.9.3
+
+  '@lapismd/storybook-addon-visual-delta@0.1.5(playwright@1.65.1)(react@19.2.8)(storybook@10.6.7(@types/react@19.3.0)(react@19.2.8))(svelte@5.56.10)(vite@6.4.6(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.32.0)(sass@1.101.0)(tsx@4.23.15)(yaml@2.9.1))':
+    dependencies:
+      '@storybook/icons': 2.2.0(react@19.2.8)
+      html-to-image: 1.11.13
+      pixelmatch: 8.0.0
+      pngjs: 7.0.0
+      react: 19.2.8
+      storybook: 10.6.7(@types/react@19.3.0)(react@19.2.8)
+    optionalDependencies:
+      playwright: 1.65.1
+      svelte: 5.56.10
+      vite: 6.4.6(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.32.0)(sass@1.101.0)(tsx@4.23.15)(yaml@2.9.1)
 
   '@lezer/common@1.5.5': {}
 
@@ -7364,6 +7424,8 @@ snapshots:
 
   hono@4.13.19: {}
 
+  html-to-image@1.11.13: {}
+
   html-void-elements@3.0.0: {}
 
   http-errors@2.0.1:
@@ -8144,6 +8206,10 @@ snapshots:
   picocolors@1.1.1: {}
 
   picomatch@4.0.7: {}
+
+  pixelmatch@8.0.0:
+    dependencies:
+      pngjs: 7.0.0
 
   pkce-challenge@5.0.1: {}
 

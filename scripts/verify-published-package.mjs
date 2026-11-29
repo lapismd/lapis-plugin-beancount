@@ -13,7 +13,8 @@ const published = await response.json();
 if (
   published.name !== manifest.name ||
   published.version !== manifest.version ||
-  !/^sha512-/.test(published.dist?.integrity ?? "")
+  !/^sha512-/.test(published.dist?.integrity ?? "") ||
+  !published.dist?.attestations?.provenance
 ) {
   throw new Error(`Published metadata mismatch for ${manifest.name}`);
 }

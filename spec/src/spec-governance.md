@@ -9,6 +9,7 @@
 | LPB-SPEC-005 | The public Storybook MUST expose deterministic full-shell registry screenshot stories for the ledger dashboard and Bank Sync. The README MUST link directly to the ledger app-shell frame and show CI, Pages, npm, and Storybook badges. Catalog validation MUST enforce the fixed story names. |
 | LPB-SPEC-006 | The npm package MUST use Changesets and trusted publishing from `.github/workflows/release.yml`, scoped to the `lapismd/lapis-plugin-beancount` repository and protected `npm-production` environment. Publication MUST use OIDC, provenance, public access, exact public Studio dependencies, and registry receipt verification. |
 | LPB-SPEC-007 | The official registry release MUST build an installable ESM runtime as `main.mjs` with `styles.css` and a byte-identical manifest. The runtime MUST bundle Studio while externalizing only public Web host modules declared in `manifest.json`; its build MUST reject undeclared bare imports. |
+| LPB-SPEC-008 | Registry publication MUST use deterministic light and dark media from the governed Storybook stories, a deterministic signed `.lapis-plugin` archive, an immutable SHA-256 receipt, an exact-source stable GitHub release, and verified `plugin_release` dispatch to `lapismd/plugin-registry`. Production signing and dispatch MUST require the protected `registry-production` environment and explicit approval variable; dry runs MUST remain read-only. |
 
 Release package and runtime manifest version: `0.1.0`.
 

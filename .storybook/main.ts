@@ -1,6 +1,7 @@
 import type { StorybookConfig } from "@storybook/svelte-vite";
 import { svelte, vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
+import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { mergeConfig } from "vite";
 import { hostSingletons } from "../config/singletons.ts";
@@ -8,10 +9,23 @@ import { browserModuleAudit } from "../config/browser-module-audit.ts";
 import { optimizePreviewDependencies } from "../config/preview-dependencies.ts";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
+mkdirSync(new URL("../.local/visual-delta/artifacts", import.meta.url), {
+  recursive: true,
+});
 
 const config: StorybookConfig = {
   stories: ["../stories/**/*.mdx", "../src/**/*.stories.@(js|ts|svelte)"],
   addons: [
+    {
+      name: "@lapismd/storybook-addon-visual-delta",
+      options: {
+        visualDelta: {
+          snapshotDir: ".local/visual-delta/artifacts",
+          readOnly: true,
+          affectedTests: false,
+        },
+      },
+    },
     "@storybook/addon-docs",
     "@storybook/addon-a11y",
     "@storybook/addon-svelte-csf",

@@ -31,3 +31,7 @@ plan.
 Run `pnpm spec:check`, `pnpm check`, `pnpm test`, `pnpm test:storybook`, and `pnpm build-storybook` for the same specification, quality, unit, interaction, accessibility, and static catalog lanes enforced in CI. The plugin consumes the published `@beancount-js` package graph; the older archive path is migration-only and is not part of hosted or release qualification.
 
 The embedded Studio accounting engine and this package are GPL-2.0-only. npm releases use Changesets and trusted publishing from the protected `npm-production` environment with provenance and registry receipt verification.
+
+## Registry release
+
+The official Lapis registry release builds an installable `main.mjs` and `styles.css`, checks every shared import against the public Web host map, captures the governed Storybook media, and produces a deterministic signed `.lapis-plugin` archive. See [registry publishing](docs/registry-publishing.md) for the guarded release and `plugin_release` submission flow.
