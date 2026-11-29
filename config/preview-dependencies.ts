@@ -4,14 +4,14 @@ import { hostSingletons } from "./singletons.ts";
 const studioScope = new URL("../node_modules/@beancount-js", import.meta.url);
 
 export const optimizePreviewDependencies = {
-  // Relinking a local archive changes real paths without changing the lockfile.
+  // Migration-only archive links change real paths without changing the lockfile.
   force: lstatSync(studioScope, { throwIfNoEntry: false })?.isSymbolicLink() ?? false,
   // Vite's dependency pre-bundler parses raw rune modules before their
   // TypeScript transform. Use the ordinary Svelte pipeline for source exports.
   // Keep everything that constructs an editor extension on the same module
   // graph as the host, including through dependency optimization.
   exclude: [
-    "@beancount-js/ui",
+    ...hostSingletons.filter((name) => name.startsWith("@beancount-js/")),
     "@storybook/svelte",
     "svelte",
     ...hostSingletons.filter(

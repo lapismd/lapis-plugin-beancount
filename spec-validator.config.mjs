@@ -1,4 +1,8 @@
 import { defineConfig, singleIdVerification, tableRequirements } from "@lapismd/spec-validator";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const packageVersion = require("./package.json").version;
 
 const governance = "spec/src/spec-governance.md";
 const plugin = "spec/src/plugins/beancount/index.md";
@@ -33,7 +37,7 @@ export default defineConfig(tableRequirements(), {
       previewPath: ".storybook/preview.ts", verifyOrder: true,
     },
     packageManifest: {
-      name: "@lapis-notes/lapis-plugin-beancount", version: "0.1.0", privateAllowed: true,
+      name: "@lapis-notes/lapis-plugin-beancount", version: packageVersion, privateAllowed: true,
       portableDependencies: true, manifestPath: "manifest.json",
       manifest: { id: "beancount", distribution: "first-party-external", provenance: "official", enabledByDefault: false },
     },

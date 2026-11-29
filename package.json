@@ -1,12 +1,15 @@
 {
   "name": "@lapis-notes/lapis-plugin-beancount",
   "version": "0.1.0",
-  "private": true,
   "description": "Beancount Studio workspace for Lapis Notes",
+  "license": "GPL-2.0-only",
   "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lapismd/lapis-plugin-beancount.git"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "packageManager": "pnpm@10.32.1",
   "engines": {
@@ -33,7 +36,34 @@
     "archive:pack": "node scripts/pack-studio.mjs",
     "preview:validate": "node scripts/preview.mjs validate",
     "preview:build": "node scripts/preview.mjs build",
-    "preview:dev": "node scripts/preview.mjs dev"
+    "preview:dev": "node scripts/preview.mjs dev",
+    "changeset": "changeset",
+    "release:version": "node scripts/version-package.mjs",
+    "release:publish": "changeset publish",
+    "release:verify": "node scripts/verify-published-package.mjs",
+    "build:bundle": "node scripts/build-plugin-bundle.mjs",
+    "registry:prepare": "pnpm build:bundle && node scripts/registry-release.mjs prepare .release/runtime",
+    "registry:media:capture": "node scripts/registry-media.mjs",
+    "registry:media:check": "node scripts/registry-media.mjs --check",
+    "registry:check": "vitest run --project unit scripts/registry-onboarding.test.mjs scripts/registry-release.test.mjs scripts/registry-resolve.test.mjs",
+    "registry:sign": "node scripts/registry-release.mjs sign",
+    "registry:publish": "node scripts/registry-release.mjs publish",
+    "registry:runtime:check": "pnpm registry:prepare && node scripts/registry-runtime-smoke.mjs"
+  },
+  "dependencies": {
+    "@beancount-js/beancount": "0.1.0",
+    "@beancount-js/beangulp": "0.1.0",
+    "@beancount-js/beanquery": "0.1.0",
+    "@beancount-js/codemirror-lang-beancount": "0.1.0",
+    "@beancount-js/connector-lunchflow": "0.1.0",
+    "@beancount-js/connector-monzo": "0.1.0",
+    "@beancount-js/connector-starling": "0.1.0",
+    "@beancount-js/filters": "0.1.0",
+    "@beancount-js/parser": "0.1.0",
+    "@beancount-js/server": "0.1.0",
+    "@beancount-js/ui": "0.1.0",
+    "@beancount-js/web": "0.1.0",
+    "@beancount-js/workspace": "0.1.0"
   },
   "peerDependencies": {
     "@codemirror/language": "6.13.1",
@@ -44,6 +74,7 @@
     "svelte": "5.56.10"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.1.0",
     "@codemirror/autocomplete": "6.20.4",
     "@codemirror/commands": "6.11.1",
     "@codemirror/lang-markdown": "6.5.2",
@@ -54,6 +85,7 @@
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.43.15",
     "@fontsource-variable/dm-sans": "^5.2.8",
+    "@fontsource-variable/inter": "5.3.0",
     "@fontsource-variable/source-code-pro": "5.2.7",
     "@internationalized/date": "3.12.4",
     "@lapis-notes/api": "0.6.16",
@@ -61,6 +93,7 @@
     "@lapis-notes/workspace": "0.4.6",
     "@lapismd/design-core": "0.13.7",
     "@lapismd/spec-validator": "0.2.1",
+    "@lapismd/storybook-addon-visual-delta": "0.1.5",
     "@lezer/common": "1.5.5",
     "@lezer/highlight": "1.2.5",
     "@lezer/lr": "1.4.12",
@@ -82,23 +115,34 @@
     "@vitest/browser-playwright": "4.1.12",
     "aria-query": "5.3.2",
     "bits-ui": "2.20.2",
+    "clsx": "2.1.1",
+    "es-module-lexer": "^1.7.0",
+    "fflate": "^0.8.3",
     "luxon": "3.7.2",
     "playwright": "1.65.1",
     "publint": "0.3.12",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "sass": "1.101.0",
+    "sharp": "0.35.5",
     "storybook": "10.6.7",
     "svelte": "5.56.10",
     "svelte-check": "4.3.1",
     "tailwindcss": "4.3.3",
     "typescript": "~5.8.3",
     "vite": "6.4.6",
-    "vitest": "4.1.12"
+    "vitest": "4.1.12",
+    "zod": "4.6.7"
   },
   "files": [
     "dist",
-    "manifest.json"
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.stories.*",
+    "manifest.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "exports": {
     ".": {

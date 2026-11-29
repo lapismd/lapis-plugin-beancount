@@ -4,6 +4,7 @@
     type WorkspaceShellProps,
   } from "@lapis-notes/workspace";
   import type { App } from "@lapis-notes/api";
+  import type { BeancountPlugin } from "../lib";
   import { onMount } from "svelte";
   import { bootWorkspace, storyApps } from "./workspace-demo";
 
@@ -11,10 +12,12 @@
     displayMode = "desktop",
     bankSync = false,
     selectLedger = false,
+    pluginClass,
   }: {
     displayMode?: WorkspaceShellProps["displayMode"];
     bankSync?: boolean;
     selectLedger?: boolean;
+    pluginClass?: typeof BeancountPlugin;
   } = $props();
   let app = $state<App>();
   let root: HTMLElement;
@@ -22,7 +25,7 @@
 
   onMount(() => {
     let stopped = false;
-    const runtime = bootWorkspace(bankSync, selectLedger);
+    const runtime = bootWorkspace(bankSync, selectLedger, pluginClass);
     void runtime
       .then((instance) => {
         if (stopped) return;
@@ -43,7 +46,13 @@
   });
 </script>
 
-<div bind:this={root} class="workspace-demo" data-beancount-story>
+<div
+  bind:this={root}
+  class="workspace-demo"
+  data-beancount-story
+  data-testid="plugin-workspace-demo"
+  data-status={error ? "error" : app ? "ready" : "loading"}
+>
   {#if error}
     <p role="alert">{error}</p>
   {:else if app}

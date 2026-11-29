@@ -21,9 +21,13 @@ import { createFixtureSource, fixtureProject } from "./vault-source";
 
 export const storyApps = new WeakMap<HTMLElement, App>();
 
-export async function bootWorkspace(bankSync = false, selectLedger = false) {
+export async function bootWorkspace(
+  bankSync = false,
+  selectLedger = false,
+  pluginClass: typeof BeancountPlugin = BeancountPlugin,
+) {
   const runtimeManifest: PluginManifest = {
-    ...manifest,
+    ...(manifest as PluginManifest),
     requiredCapabilities: bankSync ? ["plugin:secrets"] : [],
   };
   const bank = bankSync ? demoProject() : undefined;
@@ -83,7 +87,7 @@ export async function bootWorkspace(bankSync = false, selectLedger = false) {
     let beancount: BeancountPlugin | undefined;
     app.plugins.registerCorePlugins([
       {
-        plugin: class extends BeancountPlugin {
+        plugin: class extends pluginClass {
           constructor(owner: App) {
             super(
               owner,

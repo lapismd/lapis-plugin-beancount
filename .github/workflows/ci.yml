@@ -26,38 +26,6 @@ jobs:
           image="$(jq -er '.base | select(.digest | test("^sha256:[a-f0-9]{64}$")) | .image + "@" + .digest' .ci/images.json)"
           echo "image=$image" >> "$GITHUB_OUTPUT"
 
-  studio-archives:
-    needs: image-pin
-    runs-on: ubuntu-latest
-    container:
-      image: ${{ needs.image-pin.outputs.image }}
-    steps:
-      - uses: actions/checkout@v7
-      - name: Check approved Studio source
-        env:
-          APPROVED: ${{ vars.BEANCOUNT_PREVIEW_DISTRIBUTION_APPROVED }}
-          STUDIO_REVISION: ${{ vars.BEANCOUNT_STUDIO_REVISION }}
-        run: |
-          test "$APPROVED" = true
-          printf '%s\n' "$STUDIO_REVISION" | grep -Ex '[a-f0-9]{40}'
-      - uses: actions/checkout@v7
-        with:
-          repository: beancount-js/beancount
-          ref: ${{ vars.BEANCOUNT_STUDIO_REVISION }}
-          path: .local/studio-source
-          persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - name: Build and pack the Studio dependency closure
-        run: |
-          pnpm --dir .local/studio-source install --frozen-lockfile --ignore-pnpmfile
-          pnpm archive:pack .local/studio-source
-      - uses: actions/upload-artifact@v7
-        with:
-          name: beancount-studio-archives
-          path: .local/archives
-          include-hidden-files: true
-          if-no-files-found: error
-
   specification:
     name: Specification
     needs: image-pin
@@ -75,7 +43,7 @@ jobs:
       - run: pnpm spec:check
 
   preview:
-    needs: [image-pin, studio-archives]
+    needs: image-pin
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
@@ -96,12 +64,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
-      - uses: actions/download-artifact@v8
-        with:
-          name: beancount-studio-archives
-          path: .local/archives
-      - name: Install the verified Studio archive graph
-        run: node scripts/install-studio.mjs "$(find .local/archives -name archives.json -print -quit)"
+      - name: Install the frozen public package graph
+        run: pnpm install --frozen-lockfile --strict-peer-dependencies --ignore-pnpmfile
       - if: matrix.lane.command == 'test:storybook'
         run: pnpm exec playwright install chromium
       - run: pnpm run "${{ matrix.lane.command }}"

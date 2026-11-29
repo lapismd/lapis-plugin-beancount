@@ -62,7 +62,7 @@ const preview: Preview = {
             "Verification",
           ],
           "Plugins",
-          ["Beancount", ["Shell"]],
+          ["Beancount", ["Shell", "Registry Screenshots"]],
           "*",
         ],
       },

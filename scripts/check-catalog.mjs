@@ -7,6 +7,10 @@ const spec = entries.filter(({ title }) => title.startsWith("Specification/"));
 const shell = entries.filter(
   ({ title, type }) => title === "Plugins/Beancount/Shell" && type === "story",
 );
+const registry = entries.filter(
+  ({ title, type }) =>
+    title === "Plugins/Beancount/Registry Screenshots" && type === "story",
+);
 const summary = readFileSync("spec/src/SUMMARY.md", "utf8");
 assert.equal(spec.length, [...summary.matchAll(/^\s*- \[/gm)].length);
 assert.deepEqual(shell.map(({ name }) => name).sort(), [
@@ -17,6 +21,10 @@ assert.deepEqual(shell.map(({ name }) => name).sort(), [
   "Revision conflict",
   "Select a vault ledger",
 ]);
+assert.deepEqual(registry.map(({ name }) => name).sort(), [
+  "Bank Sync",
+  "Ledger dashboard",
+]);
 console.log(
-  `Built catalog contains ${spec.length} spec pages and ${shell.length} shell stories.`,
+  `Built catalog contains ${spec.length} spec pages, ${shell.length} shell stories and ${registry.length} registry screenshot stories.`,
 );
