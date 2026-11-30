@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { copyFile, readFile, readdir } from "node:fs/promises";
+import { cp, copyFile, readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { init, parse } from "es-module-lexer";
 
@@ -8,6 +8,8 @@ execFileSync(
   ["exec", "vite", "build", "--config", "vite.bundle.config.ts"],
   { stdio: "inherit" },
 );
+execFileSync("pnpm", ["build:native-bank"], { stdio: "inherit" });
+await cp(".release/native", ".release/runtime/native", { recursive: true });
 await copyFile("manifest.json", ".release/runtime/manifest.json");
 const runtimeStyles = await readFile(".release/runtime/styles.css", "utf8");
 if (!runtimeStyles.includes(".beancount")) {
@@ -39,4 +41,6 @@ async function audit(directory) {
   }
 }
 await audit(".release/runtime");
-console.log(`Built Beancount runtime with ${shared.size} declared host modules.`);
+console.log(
+  `Built Beancount runtime with ${shared.size} declared host modules.`,
+);

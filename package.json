@@ -23,7 +23,7 @@
     "spec:check": "spec-validator check",
     "spec:index": "spec-validator index",
     "spec:search": "spec-validator search",
-    "build": "svelte-package --input src/lib --tsconfig tsconfig.json && publint",
+    "build": "svelte-package --input src/lib --tsconfig tsconfig.json && publint && pnpm build:native-bank",
     "publint": "publint",
     "check": "pnpm check:app-ownership && svelte-check --tsconfig tsconfig.json --fail-on-warnings && tsc -p tsconfig.node.json --noEmit",
     "check:app-ownership": "node scripts/check-app-ownership.mjs",
@@ -48,7 +48,8 @@
     "registry:check": "vitest run --project unit scripts/registry-onboarding.test.mjs scripts/registry-release.test.mjs scripts/registry-resolve.test.mjs",
     "registry:sign": "node scripts/registry-release.mjs sign",
     "registry:publish": "node scripts/registry-release.mjs publish",
-    "registry:runtime:check": "pnpm registry:prepare && node scripts/registry-runtime-smoke.mjs"
+    "registry:runtime:check": "pnpm registry:prepare && node scripts/registry-runtime-smoke.mjs",
+    "build:native-bank": "node scripts/build-native-bank.mjs"
   },
   "dependencies": {
     "@beancount-js/beancount": "0.1.0",
@@ -63,7 +64,8 @@
     "@beancount-js/server": "0.1.0",
     "@beancount-js/ui": "0.1.0",
     "@beancount-js/web": "0.1.0",
-    "@beancount-js/workspace": "0.1.0"
+    "@beancount-js/workspace": "0.1.0",
+    "core-js-pure": "^3.51.0"
   },
   "peerDependencies": {
     "@codemirror/language": "6.13.1",

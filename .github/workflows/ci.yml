@@ -59,7 +59,10 @@ jobs:
           - { name: Unit tests, command: test }
           - { name: Package, command: build }
           - { name: Storybook static build, command: build-storybook }
-          - { name: Storybook interactions and accessibility, command: "test:storybook" }
+          - {
+              name: Storybook interactions and accessibility,
+              command: "test:storybook",
+            }
     name: ${{ matrix.lane.name }}
     steps:
       - uses: actions/checkout@v7
@@ -76,13 +79,37 @@ jobs:
           path: storybook-static
           if-no-files-found: error
 
+  native-bank:
+    name: Native bank algorithms
+    needs: image-pin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies --ignore-pnpmfile
+      - run: pnpm build:native-bank
+      - uses: actions/checkout@v7
+        with:
+          repository: lapismd/lapis-server
+          ref: e3b85dfe64f93fd627b1bd655fde3b133b7fc3f0
+          path: .local/native-engine
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.99.0
+      - run: node scripts/native-bank/test.mjs .local/native-engine
+
   validate:
     name: Validation lanes
     if: always()
-    needs: [specification, preview]
+    needs: [specification, preview, native-bank]
     runs-on: ubuntu-latest
     env:
       SPECIFICATION: ${{ needs.specification.result }}
       PREVIEW: ${{ needs.preview.result }}
+      NATIVE_BANK: ${{ needs.native-bank.result }}
     steps:
-      - run: test "$SPECIFICATION" = success && test "$PREVIEW" = success
+      - run: test "$SPECIFICATION" = success && test "$PREVIEW" = success && test "$NATIVE_BANK" = success

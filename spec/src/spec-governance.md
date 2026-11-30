@@ -36,3 +36,5 @@ The editor stories verify that the Lapis monospace font loads in both Beancount 
 
 The archive consumer checks exercise the published Lapis API’s admitted plugin credential interface.
 The packaged manifest and runtime fallback request the same `plugin:secrets` capability exercised by the Bank Sync consumer.
+
+Native bank algorithm modules are qualified separately from installed-host activation. Their bundled public package graph and credential-free broker requests MUST be exercised in the actual native engine before host promotion.
