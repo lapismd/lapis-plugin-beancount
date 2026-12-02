@@ -5,9 +5,6 @@
   "minAppVersion": "0.0.1",
   "description": "Beancount Studio for Lapis Notes ledger workspaces",
   "author": "Lapis Notes",
-  "requiredCapabilities": [
-    "plugin:secrets"
-  ],
   "distribution": "first-party-external",
   "provenance": "official",
   "enabledByDefault": false,
@@ -63,5 +60,9 @@
         }
       }
     }
-  }
+  },
+  "optionalCapabilities": [
+    "plugin:services",
+    "plugin:secrets"
+  ]
 }
