@@ -6,7 +6,7 @@ reported two failures and 57 passes. After regeneration it reports 59 passes,
 including the two gap regressions across all four variants.
 
 The compositor is an exact intake from its owning Lapis Plugins source commit
-`65676f3cf7eecef8b8cf27bed30e40dc3d51c78c`. Its per-file commit and SHA-256 are
+`59b49ca5fb3700190e386de4a0aa875c33936489`. Its per-file commit and SHA-256 are
 recorded in the existing vendor provenance, retaining the original revision for
 unrelated release tooling. No consumer layout workaround was added.
 
