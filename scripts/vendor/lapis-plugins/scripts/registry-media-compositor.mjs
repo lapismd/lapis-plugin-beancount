@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import { chromium } from "playwright";
 
 export const REGISTRY_MEDIA_DIMENSIONS = Object.freeze({
   capture: { width: 2400, height: 1600 },
@@ -9,6 +10,9 @@ export const REGISTRY_MEDIA_DIMENSIONS = Object.freeze({
 });
 
 export const REGISTRY_MEDIA_SCREENSHOT_RIGHT_GUTTER = 48;
+const COPY_X = 80;
+const COPY_GAP = 64;
+const COPY_WIDTH = 768;
 
 export const REGISTRY_MEDIA_TONES = Object.freeze({
   neutral: "#F7F5FA",
@@ -50,20 +54,21 @@ export async function composeRegistryMedia({
   card,
   fontPath,
 }) {
-  const { headline, description } = validateRegistryCardCopy(card);
+  validateRegistryCardCopy(card);
+  const background = await renderRegistryCardBackground({
+    card,
+    focus,
+    fontPath,
+  });
   const light = await composeRegistryCardTheme({
     source: lightSource,
     focus,
-    headline,
-    description,
-    fontPath,
+    background,
   });
   const dark = await composeRegistryCardTheme({
     source: darkSource,
     focus,
-    headline,
-    description,
-    fontPath,
+    background,
   });
   const full = await composeDiagonalSplit({
     light,
@@ -119,13 +124,7 @@ export async function composeRegistryProductMedia({ lightSource, darkSource }) {
   return { preview, full, light, dark };
 }
 
-async function composeRegistryCardTheme({
-  source,
-  focus,
-  headline,
-  description,
-  fontPath,
-}) {
+async function composeRegistryCardTheme({ source, focus, background }) {
   const metadata = await assertCapture(source, "registry");
   const crop = resolveFocusCrop(focus);
   const pixels = {
@@ -148,10 +147,7 @@ async function composeRegistryCardTheme({
     );
   }
 
-  const positions = {
-    copyX: 80,
-    screenshotX: screenshotBounds.left,
-  };
+  const positions = { screenshotX: screenshotBounds.left };
   const screenshotY = screenshotBounds.top;
 
   const screenshot = await sharp(source)
@@ -173,18 +169,6 @@ async function composeRegistryCardTheme({
     .png({ compressionLevel: 9, adaptiveFiltering: false })
     .toBuffer();
 
-  const font = await readFile(fontPath);
-  const background = Buffer.from(
-    renderCardSvg({
-      fontBase64: font.toString("base64"),
-      headline,
-      description,
-      copyX: positions.copyX,
-      screenshotX: positions.screenshotX,
-      screenshotY,
-      screenshotFrame,
-    })
-  );
   return sharp(background, {
     density: 72,
     limitInputPixels: 4_000_000,
@@ -330,7 +314,12 @@ function focusPosition(focus) {
   return "centre";
 }
 
-function layoutHeadline(segments) {
+function layoutHeadline(
+  segments,
+  measure = textUnits,
+  maximumWidth = 11,
+  maximumLines = 4
+) {
   const lines = [];
   for (const segment of segments) {
     if (
@@ -343,19 +332,29 @@ function layoutHeadline(segments) {
     ) {
       throw new Error("Headline contains an invalid text segment.");
     }
-    for (const text of wrapText(segment.text, 11, 3)) {
+    for (const text of wrapText(
+      segment.text,
+      maximumWidth,
+      maximumLines,
+      measure
+    )) {
       lines.push({ text, tone: segment.tone });
     }
   }
-  if (lines.length < 1 || lines.length > 4) {
+  if (lines.length < 1 || lines.length > maximumLines) {
     throw new Error(
-      `Headline requires 1-4 rendered lines; found ${lines.length}.`
+      `Headline requires 1-${maximumLines} rendered lines; found ${lines.length}.`
     );
   }
   return lines;
 }
 
-function layoutDescription(segments) {
+function layoutDescription(
+  segments,
+  measure = textUnits,
+  maximumWidth = 21,
+  maximumLines = 4
+) {
   if (!Array.isArray(segments) || segments.length < 1 || segments.length > 6) {
     throw new Error("Description requires 1-6 rendered segments.");
   }
@@ -385,13 +384,13 @@ function layoutDescription(segments) {
   let line = [];
   let lineText = "";
   for (const word of words) {
-    if (textUnits(word.text) > 21) {
+    if (measure(word.text) > maximumWidth) {
       throw new Error(
         `Text token ${JSON.stringify(word.text)} is too wide for the card.`
       );
     }
     const candidate = lineText ? `${lineText} ${word.text}` : word.text;
-    if (line.length && textUnits(candidate) > 21) {
+    if (line.length && measure(candidate) > maximumWidth) {
       lines.push(line);
       line = [];
       lineText = "";
@@ -408,26 +407,26 @@ function layoutDescription(segments) {
     lineText = lineText ? `${lineText} ${word.text}` : word.text;
   }
   if (line.length) lines.push(line);
-  if (lines.length > 4) {
+  if (lines.length > maximumLines) {
     throw new Error(
-      `Text overflows the card (${lines.length} lines, maximum 4).`
+      `Text overflows the card (${lines.length} lines, maximum ${maximumLines}).`
     );
   }
   return lines;
 }
 
-function wrapText(value, maximumUnits, maximumLines) {
+function wrapText(value, maximumUnits, maximumLines, measure = textUnits) {
   const words = value.trim().split(/\s+/).filter(Boolean);
   const lines = [];
   let current = "";
   for (const word of words) {
-    if (textUnits(word) > maximumUnits) {
+    if (measure(word) > maximumUnits) {
       throw new Error(
         `Text token ${JSON.stringify(word)} is too wide for the card.`
       );
     }
     const candidate = current ? `${current} ${word}` : word;
-    if (textUnits(candidate) <= maximumUnits) current = candidate;
+    if (measure(candidate) <= maximumUnits) current = candidate;
     else {
       lines.push(current);
       current = word;
@@ -452,6 +451,117 @@ function textUnits(value) {
   }, 0);
 }
 
+// SVG rasterizers do not reliably load embedded WOFF2 faces. Chromium both
+// measures and paints the bundled font, so composition cannot silently use a
+// platform fallback with wider glyphs than the copy column.
+async function renderRegistryCardBackground({ card, focus, fontPath }) {
+  const fontBase64 = (await readFile(fontPath)).toString("base64");
+  const screenshotBounds = resolveRegistryScreenshotBounds(focus);
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: CANVAS,
+      deviceScaleFactor: 1,
+    });
+    await page.setContent(`<style>${cardFontStyles(fontBase64)}</style>`);
+    const widths = await page.evaluate(async (card) => {
+      for (const font of ["700 28px", "700 112px", "600 52px"]) {
+        const faces = await document.fonts.load(`${font} "Registry Inter"`);
+        if (!faces.length || faces.some((face) => face.status !== "loaded")) {
+          throw new Error("Bundled registry Inter font did not load.");
+        }
+      }
+      const context = document.createElement("canvas").getContext("2d");
+      function measure(segments, font, letterSpacing) {
+        context.font = `${font} "Registry Inter"`;
+        context.letterSpacing = letterSpacing;
+        const words = segments.flatMap((segment) =>
+          segment.text.trim().split(/\s+/)
+        );
+        const widths = {};
+        for (let start = 0; start < words.length; start++) {
+          for (let end = start + 1; end <= words.length; end++) {
+            const text = words.slice(start, end).join(" ");
+            widths[text] = context.measureText(text).width;
+          }
+        }
+        return widths;
+      }
+      return {
+        headline: measure(card.headline, "700 112px", "-4px"),
+        description: measure(card.description, "600 52px", "0px"),
+      };
+    }, card);
+    const headline = layoutHeadline(
+      card.headline,
+      (text) => widths.headline[text],
+      COPY_WIDTH,
+      6
+    );
+    const description = layoutDescription(
+      card.description,
+      (text) => widths.description[text],
+      COPY_WIDTH,
+      6
+    );
+    const renderOptions = {
+      fontBase64,
+      headline,
+      description,
+      copyX: COPY_X,
+      screenshotX: screenshotBounds.left,
+      screenshotY: screenshotBounds.top,
+      screenshotFrame: resolveRegistryScreenshotFrame(focus),
+    };
+    const svg = renderCardSvg({ ...renderOptions, copyOnly: true });
+    await page.setContent(`<style>html,body{margin:0}</style>${svg}`);
+    await page.evaluate(() => document.fonts.ready);
+    const overflow = await page.evaluate(
+      ({ copyX, copyRight, height }) => {
+        return [...document.querySelectorAll("text")].some((text) => {
+          const bounds = text.getBBox();
+          return (
+            bounds.x < copyX ||
+            bounds.x + bounds.width > copyRight ||
+            bounds.y < 80 ||
+            bounds.y + bounds.height > height - 80
+          );
+        });
+      },
+      {
+        copyX: COPY_X,
+        copyRight: screenshotBounds.left - COPY_GAP,
+        height: CANVAS.height,
+      }
+    );
+    if (overflow)
+      throw new Error("Registry marketing copy overflows its bounded column.");
+    const copy = await page.screenshot({
+      type: "png",
+      animations: "disabled",
+      omitBackground: true,
+      clip: { x: 0, y: 0, width: COPY_X + COPY_WIDTH, height: CANVAS.height },
+    });
+    return await sharp(
+      Buffer.from(renderCardSvg({ ...renderOptions, backgroundOnly: true }))
+    )
+      .composite([{ input: copy, left: 0, top: 0 }])
+      .png()
+      .toBuffer();
+  } finally {
+    await browser.close();
+  }
+}
+
+function cardFontStyles(fontBase64) {
+  return `
+    @font-face { font-family: "Registry Inter"; src: url(data:font/woff2;base64,${fontBase64}) format("woff2"); font-style: normal; font-weight: 100 900; }
+    .eyebrow { font-family: "Registry Inter"; font-size: 28px; font-weight: 700; letter-spacing: 4.5px; }
+    .headline { font-family: "Registry Inter"; font-size: 112px; font-weight: 700; letter-spacing: -4px; }
+    .description { font-family: "Registry Inter"; font-size: 52px; font-weight: 600; }
+  `;
+}
+
 function renderCardSvg({
   fontBase64,
   headline,
@@ -460,6 +570,8 @@ function renderCardSvg({
   screenshotX,
   screenshotY,
   screenshotFrame,
+  copyOnly = false,
+  backgroundOnly = false,
 }) {
   const headlineStep = 132;
   const descriptionStep = 68;
@@ -506,10 +618,7 @@ function renderCardSvg({
   } ${CANVAS.height}" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <style>
-        @font-face { font-family: "Registry Inter"; src: url(data:font/woff2;base64,${fontBase64}) format("woff2"); font-style: normal; font-weight: 100 900; }
-        .eyebrow { font-family: "Registry Inter"; font-size: 28px; font-weight: 700; letter-spacing: 4.5px; }
-        .headline { font-family: "Registry Inter"; font-size: 112px; font-weight: 700; letter-spacing: -4px; }
-        .description { font-family: "Registry Inter"; font-size: 52px; font-weight: 600; }
+        ${cardFontStyles(fontBase64)}
       </style>
       <radialGradient id="glow" cx="50%" cy="50%" r="50%">
         <stop offset="0" stop-color="#7C3AED" stop-opacity="0.2"/>
@@ -519,18 +628,26 @@ function renderCardSvg({
         <feGaussianBlur stdDeviation="30"/>
       </filter>
     </defs>
-    <rect width="2400" height="1600" fill="${BACKGROUND}"/>
+    ${
+      copyOnly
+        ? ""
+        : `<rect width="2400" height="1600" fill="${BACKGROUND}"/>
     <ellipse cx="${screenshotX + screenshotFrame.width / 2}" cy="${
-    screenshotY + screenshotFrame.height / 2
-  }" rx="940" ry="760" fill="url(#glow)"/>
+            screenshotY + screenshotFrame.height / 2
+          }" rx="940" ry="760" fill="url(#glow)"/>
     <rect x="${shadowX}" y="${shadowY}" width="${
-    screenshotFrame.width
-  }" height="${screenshotFrame.height}" rx="${
-    screenshotFrame.radius
-  }" fill="#000" fill-opacity="0.72" filter="url(#shadow)"/>
-    <text x="${copyX}" y="${eyebrowY}" fill="#8F8798" class="eyebrow">LAPIS PLUGIN</text>
+            screenshotFrame.width
+          }" height="${screenshotFrame.height}" rx="${
+            screenshotFrame.radius
+          }" fill="#000" fill-opacity="0.72" filter="url(#shadow)"/>`
+    }
+    ${
+      backgroundOnly
+        ? ""
+        : `<text x="${copyX}" y="${eyebrowY}" fill="#8F8798" class="eyebrow">LAPIS PLUGIN</text>
     ${headlineSvg}
-    ${descriptionSvg}
+    ${descriptionSvg}`
+    }
   </svg>`;
 }
 

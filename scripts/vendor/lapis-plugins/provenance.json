@@ -9,7 +9,10 @@
     "scripts/lib/verify-plugin-release.mjs": "3d00ee9f5fcebcf876dff2cb293c879775f084666f1d8e5ad724ddb61011dd02",
     "scripts/lib/published-static-release.mjs": "7d2c8aa660503dacec28d5cdf7fdb41f4315868d589b85a3fe8d4601c0bc99ae",
     "scripts/lib/static-release-trust.mjs": "f31b7f51043e8930c184c6ed6d479e1b1997041cab4de73def7a8f75de9ad49a",
-    "scripts/registry-media-compositor.mjs": "adb5e891846522f8cc916bd2a774e3ee922f2712cf7c50dceaf22d4452dff5b9",
+    "scripts/registry-media-compositor.mjs": "b8822b2ee93d244ff1364bbb2d3c727b364e63d7e1b8b8f5f7eb9400e19cae7d",
     "LICENSE.md": "29e4009c5bc38208055dcc65a9a2bc7a2af8b8c4b4bf141b6598139980b2b371"
+  },
+  "fileCommits": {
+    "scripts/registry-media-compositor.mjs": "65676f3cf7eecef8b8cf27bed30e40dc3d51c78c"
   }
 }

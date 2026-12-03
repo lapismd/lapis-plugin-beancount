@@ -13,3 +13,8 @@
 | LN-BEAN-009 | Production Bank Sync MUST use the host-admitted `plugin:services` capability and a vault-scoped Lapis host service for each supported provider. Banking capabilities MUST remain optional for local ledger activation. Unsupported providers MUST refuse before credential or network use. Lapis key storage MUST persist credentials and supply opaque references to the UI. Authoritative settings, source records, review decisions, and accepted ledger entries MUST persist locally, with the database rebuildable from those records. |
 | LN-BEAN-010 | The native Lunch Flow module MUST reuse released connector discovery, normalization, sync-window and checkpoint algorithms through an opaque native network broker. It MUST fix its provider endpoint, expose no credential values, reject transport overrides and invalid scopes, and return proposed checkpoints only after successful fetch and normalization. The module MUST remain independent of the renderer and MUST NOT activate production Bank Sync without native host admission and persistence. |
 | LN-BEAN-011 | The typed native bank adapter MUST bind calls to the selected project and ledger entry, the Beancount service identity and version one. It MUST NOT fetch providers, read credentials, persist bank state in the renderer or retry uncertain effects. Snapshot collection MUST reject changed versions, duplicate rows, invalid cursors and incomplete observations before returning data. |
+
+Registry marketing copy uses the source-owned Lapis Plugins compositor. Its
+bundled Inter rendering and measured column bounds keep both Ledger and Bank
+Sync copy clear of the screenshot in every output variant. This image contract
+does not qualify native Bank Sync or installed-host behavior.
