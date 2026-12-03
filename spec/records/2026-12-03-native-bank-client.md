@@ -17,3 +17,8 @@ torn/repeated/incomplete results, uncertain errors without replay and lazy
 capability access. These client cases do not qualify Studio routing, scheduling,
 reviewed ledger imports or live banks. Full source/package/catalog qualification
 is pending on this slice.
+
+The first wide run passed check, 57 unit cases, package and native builds, then
+stopped at one specification diagnostic: this repository admits Implemented or
+Planned, rather than Partial. The adapter is implemented; its verification row
+now uses that supported status while retaining every integration gap.
