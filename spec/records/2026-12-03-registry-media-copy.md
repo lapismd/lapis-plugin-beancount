@@ -24,3 +24,9 @@ the declared frozen API 0.6.22 graph resolved them without source changes.
 
 These are local media and package results. Hosted Ubuntu registry qualification,
 visual approval and publication remain separate; no release was dispatched.
+
+Hosted Ubuntu media run `47221666379` exposed platform raster differences.
+The committed files now retain the exact 16 outputs from its governed artifact
+`registry-media-bd48b798ea7c2a23bf0ed7570a4ae908250be2b8`, with dimensions and
+clear copy gaps checked before intake. The final PR head must reproduce these
+Ubuntu bytes unchanged before merge.

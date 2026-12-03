@@ -47,3 +47,8 @@ hosted transport, native scheduling and reviewed-import acceptance.
 The registry compositor snapshot retains its owning upstream commit and SHA-256
 per file. A compositor-only intake does not change the provenance of unrelated
 release tooling. Generated-copy regressions inspect all four gallery variants.
+
+The governed Ubuntu worker owns the committed registry raster bytes. Platform
+differences found by its unchanged comparison gate are resolved by retaining
+the exact diagnostic artifact and reproducing it again on the final PR head,
+with copy bounds and image dimensions checked before intake.
