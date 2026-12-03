@@ -38,3 +38,8 @@ The archive consumer checks exercise the published Lapis API’s admitted plugin
 The packaged manifest and runtime fallback request the same `plugin:secrets` capability exercised by the Bank Sync consumer.
 
 Native bank algorithm modules are qualified separately from installed-host activation. Their bundled public package graph and credential-free broker requests MUST be exercised in the actual native engine before host promotion.
+
+Native bank-client acceptance uses published API 0.6.22, including the singleton
+override. Optional capability declarations preserve local-ledger activation.
+Source tests prove native dispatch and complete snapshots separately from Studio,
+hosted transport, native scheduling and reviewed-import acceptance.

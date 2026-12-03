@@ -22,3 +22,11 @@ The first wide run passed check, 57 unit cases, package and native builds, then
 stopped at one specification diagnostic: this repository admits Implemented or
 Planned, rather than Partial. The adapter is implemented; its verification row
 now uses that supported status while retaining every integration gap.
+
+Full Omarchy source `fc413ac76288ef839fba36a14a94e062f65d0373` passes
+check (zero warnings), all 57 unit cases, package/publint and native builds,
+canonical specification checks against the actual PR base `015430da`, all eight
+Storybook cases and the cold static catalog. A prior parent-only specification
+run exposed the missing governance mapping for the dependency intake; the
+canonical governance chapter now records the SDK and optional-capability boundary.
+Registry media and final-head hosted checks remain required before merge.
