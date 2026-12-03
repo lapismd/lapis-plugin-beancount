@@ -1,5 +1,12 @@
 # @lapis-notes/lapis-plugin-beancount
 
+## 0.1.4
+
+### Patch Changes
+
+- 9e25166: Add a typed native bank-service client and keep banking capabilities optional for local ledger users.
+- 015430d: Bundle the existing Lunch Flow algorithms for native execution through an opaque host network broker. Native host activation and persistent sync remain separate integration gates.
+
 ## 0.1.3
 
 ### Patch Changes
