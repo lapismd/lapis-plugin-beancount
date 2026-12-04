@@ -144,7 +144,8 @@
     "manifest.json",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "skills"
   ],
   "exports": {
     ".": {

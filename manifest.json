@@ -59,6 +59,14 @@
           ]
         }
       }
+    },
+    "contributes": {
+      "agentSkills": [
+        {
+          "name": "lapis-beancount",
+          "directory": "skills/lapis-beancount"
+        }
+      ]
     }
   },
   "optionalCapabilities": [
