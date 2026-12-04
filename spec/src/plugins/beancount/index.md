@@ -18,3 +18,9 @@ Registry marketing copy uses the source-owned Lapis Plugins compositor. Its
 bundled Inter rendering and measured column bounds keep both Ledger and Bank
 Sync copy clear of the screenshot in every output variant. This image contract
 does not qualify native Bank Sync or installed-host behavior.
+
+## Packaged agent skill
+
+The registry archive and npm package include the `lapis-beancount` skill.
+The manifest declares its package-relative directory through `agentSkills`.
+The host discovers the skill through the vault's enabled plugin installation.
