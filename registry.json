@@ -10,7 +10,18 @@
   "documentationUrl": "https://github.com/lapismd/lapis-plugin-beancount#readme",
   "appearance": {
     "icon": "table-2",
-    "accent": "#2563EB"
+    "accent": "#2563EB",
+    "logo": {
+      "alt": "Open accounting ledger",
+      "images": {
+        "light": {
+          "path": "registry-assets/icon-light.png"
+        },
+        "dark": {
+          "path": "registry-assets/icon-dark.png"
+        }
+      }
+    }
   },
   "media": {
     "banner": {
