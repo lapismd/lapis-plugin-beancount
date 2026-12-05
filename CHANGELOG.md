@@ -1,5 +1,15 @@
 # @lapis-notes/lapis-plugin-beancount
 
+## 0.2.0
+
+### Minor Changes
+
+- 01326d5: Contribute a signed read-only operation for saved ledger file syntax and include inspection.
+
+### Patch Changes
+
+- 92844df: Package the Beancount agent skill for discovery and installation from the enabled vault plugin.
+
 ## 0.1.4
 
 ### Patch Changes
