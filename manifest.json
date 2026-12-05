@@ -1,7 +1,7 @@
 {
   "id": "beancount",
   "name": "Beancount",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "minAppVersion": "0.0.1",
   "description": "Beancount Studio for Lapis Notes ledger workspaces",
   "author": "Lapis Notes",
@@ -80,5 +80,8 @@
       }
     }
   },
-  "optionalCapabilities": ["plugin:services", "plugin:secrets"]
+  "optionalCapabilities": [
+    "plugin:services",
+    "plugin:secrets"
+  ]
 }
