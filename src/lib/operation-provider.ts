@@ -1,5 +1,6 @@
 import { rawParser } from "@beancount-js/codemirror-lang-beancount";
 import { readString } from "@beancount-js/parser";
+import type { SyntaxNodeRef } from "@lezer/common";
 
 export function run(context: {
   source: { path: string; version: string; text: string };
@@ -26,7 +27,7 @@ export function run(context: {
       includes.push(readString(text.slice(argument.from, argument.to)));
   }
   tree.iterate({
-    enter(node) {
+    enter(node: SyntaxNodeRef) {
       if (node.type.isError) {
         diagnostics.push({
           from: node.from,
