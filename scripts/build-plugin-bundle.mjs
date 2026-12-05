@@ -10,6 +10,15 @@ execFileSync(
 );
 execFileSync("pnpm", ["build:native-bank"], { stdio: "inherit" });
 await cp(".release/native", ".release/runtime/native", { recursive: true });
+execFileSync(
+  "pnpm",
+  ["exec", "vite", "build", "--config", "vite.archive.config.ts"],
+  { stdio: "inherit" },
+);
+await copyFile(
+  "operation-catalog.json",
+  ".release/runtime/native/ledger-operations.json",
+);
 await copyFile("manifest.json", ".release/runtime/manifest.json");
 const runtimeStyles = await readFile(".release/runtime/styles.css", "utf8");
 if (!runtimeStyles.includes(".beancount")) {

@@ -66,11 +66,19 @@
           "name": "lapis-beancount",
           "directory": "skills/lapis-beancount"
         }
-      ]
+      ],
+      "operations": [
+        {
+          "id": "inspect-file",
+          "version": 1
+        }
+      ],
+      "readOperationBundle": {
+        "version": 1,
+        "catalog": "native/ledger-operations.json",
+        "module": "native/ledger-operations.mjs"
+      }
     }
   },
-  "optionalCapabilities": [
-    "plugin:services",
-    "plugin:secrets"
-  ]
+  "optionalCapabilities": ["plugin:services", "plugin:secrets"]
 }
