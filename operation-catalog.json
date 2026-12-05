@@ -1,0 +1,52 @@
+[
+  {
+    "source": "text",
+    "descriptor": {
+      "plugin_id": "beancount",
+      "id": "inspect-file",
+      "version": 1,
+      "permission": "beancount:read",
+      "effect": "read_only",
+      "description": "Inspect syntax and include directives in one saved Beancount file",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "path",
+          "revision",
+          "directive_count",
+          "includes",
+          "diagnostics"
+        ]
+      },
+      "help": {
+        "command": ["beancount", "inspect-file"],
+        "summary": "Inspect a saved ledger file",
+        "markdown": "Check syntax and identify include references in the selected saved file. Use Studio to validate the complete ledger project.",
+        "examples": [
+          "lapis beancount inspect-file --path \"Finance/main.beancount\""
+        ],
+        "keywords": ["ledger", "beancount", "diagnostics"],
+        "arguments": [
+          {
+            "flag": "path",
+            "field": "path",
+            "description": "Vault-relative ledger file",
+            "required": true,
+            "json": false
+          }
+        ]
+      }
+    }
+  }
+]
