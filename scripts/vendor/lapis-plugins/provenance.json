@@ -2,7 +2,7 @@
   "repository": "https://github.com/lapismd/lapis-plugins",
   "commit": "5c3c7e4c5fb6ee6ebbad6e12c55f3e23f1c0749e",
   "sha256": {
-    "scripts/plugin-release.mjs": "4bfe2dee1ae41e25b65de14f2c13d6be79ab5f44e272e01de37a218573671e13",
+    "scripts/plugin-release.mjs": "5bc7d2186e6e5f8ef1670397b7d0dc96182729f78550147c8e1c0286b5e05a13",
     "scripts/plugin-release-file-graph.mjs": "e3314ea9f110b7b283890ea2bd67c16892fb2184a4bfc72782a734cfcff66e6c",
     "scripts/release-utils.mjs": "8b7aee901bb4fe14e4162add2f666f57500f9c5e2036821f119f9e17c99c3432",
     "scripts/lib/plugin-bundle.mjs": "383c3f256aad0d6049566e61572861dd133b41e587786e402b8b0c17fdac7802",
@@ -13,6 +13,7 @@
     "LICENSE.md": "29e4009c5bc38208055dcc65a9a2bc7a2af8b8c4b4bf141b6598139980b2b371"
   },
   "fileCommits": {
-    "scripts/registry-media-compositor.mjs": "59b49ca5fb3700190e386de4a0aa875c33936489"
+    "scripts/registry-media-compositor.mjs": "59b49ca5fb3700190e386de4a0aa875c33936489",
+    "scripts/plugin-release.mjs": "e80f3810182dbd1190885f7e0b1d356914f2b92b"
   }
 }

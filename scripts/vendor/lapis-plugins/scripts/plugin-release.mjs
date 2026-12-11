@@ -398,7 +398,7 @@ export async function buildSignedPluginBundle(options) {
     },
   ];
 
-  for (const relativePath of await listFiles(filesDir)) {
+  for (const relativePath of (await listFiles(filesDir)).sort((a, b) => a.localeCompare(b))) {
     assertReleasePath(relativePath);
     const sourcePath = path.join(filesDir, relativePath);
     entries.push({
@@ -439,7 +439,7 @@ export async function buildPluginPayload(options) {
   }
 
   const entries = [];
-  for (const relativePath of await listFiles(filesDir)) {
+  for (const relativePath of (await listFiles(filesDir)).sort((a, b) => a.localeCompare(b))) {
     assertReleasePath(relativePath);
     entries.push({
       path: relativePath,

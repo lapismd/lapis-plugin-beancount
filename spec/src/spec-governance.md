@@ -61,6 +61,12 @@ The registry compositor snapshot retains its owning upstream commit and SHA-256
 per file. A compositor-only intake does not change the provenance of unrelated
 release tooling. Generated-copy regressions inspect all four gallery variants.
 
+LPB-SPEC-008 signed archives MUST place the manifest first and sort all complete
+relative payload paths with its comparison, including directories beside native
+provider metadata. Bundle-only source refreshes MUST preserve unrelated per-file
+provenance and immutable published release assets. Signature, file closure and
+runtime installation checks remain required for the next versioned release.
+
 The governed Ubuntu worker owns the committed registry raster bytes. Platform
 differences found by its unchanged comparison gate are resolved by retaining
 the exact diagnostic artifact and reproducing it again on the final PR head,
