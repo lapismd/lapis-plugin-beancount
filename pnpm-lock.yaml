@@ -130,8 +130,8 @@ importers:
         specifier: 0.13.7
         version: 0.13.7(svelte@5.56.10)(tailwindcss@4.3.3)
       '@lapismd/spec-validator':
-        specifier: 0.2.1
-        version: 0.2.1
+        specifier: ^0.2.2
+        version: 0.2.2
       '@lapismd/storybook-addon-visual-delta':
         specifier: 0.1.5
         version: 0.1.5(playwright@1.65.1)(react@19.2.8)(storybook@10.6.7(@types/react@19.3.0)(react@19.2.8))(svelte@5.56.10)(vite@6.4.6(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.32.0)(sass@1.101.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -1165,8 +1165,8 @@ packages:
       '@lezer/markdown': 1.8.1
       svelte: 5.56.10
 
-  '@lapismd/spec-validator@0.2.1':
-    resolution: {integrity: sha512-aHLByppZkay1axSm8KvCwOJz0si8aDyZBXDGWW+d2VQw+66f1KLimw2rEMjYIpLdoSG9+yN5Kd1MKlAJw7xUVw==}
+  '@lapismd/spec-validator@0.2.2':
+    resolution: {integrity: sha512-j0GAMNwIFsVbcgL3rIqQC/dfr1Lhn90gFmJKbVlWreDKeBoT8UyllPk9eq7ELRWDfDBOiGxytY7XlvAPR5PTVg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -5656,7 +5656,7 @@ snapshots:
       - supports-color
       - tailwindcss
 
-  '@lapismd/spec-validator@0.2.1':
+  '@lapismd/spec-validator@0.2.2':
     dependencies:
       jiti: 2.7.0
       typescript: 5.9.3

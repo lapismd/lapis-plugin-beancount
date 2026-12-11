@@ -1,4 +1,8 @@
-import { defineConfig, singleIdVerification, tableRequirements } from "@lapismd/spec-validator";
+import {
+  defineConfig,
+  singleIdVerification,
+  tableRequirements,
+} from "@lapismd/spec-validator";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -24,30 +28,64 @@ export default defineConfig(tableRequirements(), {
   },
   validators: {
     summary: true,
-    governance: { acceptance: false, normative: true, proseLimits: false, references: true, changeMap: false },
+    governance: {
+      acceptance: false,
+      normative: true,
+      proseLimits: false,
+      references: true,
+      changeMap: false,
+    },
     verification: singleIdVerification({
-      headers: { ids: ["ID"], status: ["Status"], evidence: ["Evidence"], required: [] },
+      headers: {
+        ids: ["ID"],
+        status: ["Status"],
+        evidence: ["Evidence"],
+        required: [],
+      },
       statuses: ["Implemented", "Planned", "Visual pending"],
     }),
     book: true,
-    qmd: { collection: "lapis-plugin-beancount-spec", configPath: ".qmd/index.yml" },
+    qmd: {
+      collection: "lapis-plugin-beancount-spec",
+      configPath: ".qmd/index.yml",
+    },
     storybookMirrors: {
-      style: "src-spec-mdx", directory: "stories/spec", titlePrefix: "Specification",
-      verifyTarget: true, verifyTitle: true, verifyContent: true,
-      previewPath: ".storybook/preview.ts", verifyOrder: true,
+      style: "src-spec-mdx",
+      directory: "stories/spec",
+      titlePrefix: "Specification",
+      verifyTarget: true,
+      verifyTitle: true,
+      verifyContent: true,
+      previewPath: ".storybook/preview.ts",
+      verifyOrder: true,
     },
     packageManifest: {
-      name: "@lapis-notes/lapis-plugin-beancount", version: packageVersion, privateAllowed: true,
-      portableDependencies: true, manifestPath: "manifest.json",
-      manifest: { id: "beancount", distribution: "first-party-external", provenance: "official", enabledByDefault: false },
+      name: "@lapis-notes/lapis-plugin-beancount",
+      version: packageVersion,
+      privateAllowed: true,
+      portableDependencies: true,
+      manifestPath: "manifest.json",
+      manifest: {
+        id: "beancount",
+        distribution: "first-party-external",
+        provenance: "official",
+        enabledByDefault: false,
+      },
     },
     specFirst: {
+      dependencyUpdates: true,
       mode: "mapped",
-      canonicalPattern: "^spec/src/(?:spec-governance|plugins/(?:index|beancount/(?:index|implementation-plan)))\\.md$",
-      protected: ["^(?:src/|stories/|\\.storybook/|\\.github/|\\.ci/|scripts/|package\\.json$|manifest\\.json$|pnpm-|spec-validator\\.config\\.mjs$|AGENTS\\.md$)"],
+      canonicalPattern:
+        "^spec/src/(?:spec-governance|plugins/(?:index|beancount/(?:index|implementation-plan)))\\.md$",
+      protected: [
+        "^(?:src/|stories/|\\.storybook/|\\.github/|\\.ci/|scripts/|package\\.json$|manifest\\.json$|pnpm-|spec-validator\\.config\\.mjs$|AGENTS\\.md$)",
+      ],
       ignore: ["^stories/spec/", "\\.(?:test|spec)\\.[cm]?[jt]sx?$"],
       rules: [
-        { pattern: "^(?:src/|stories/|\\.storybook/|manifest\\.json$)", chapters: [plugin] },
+        {
+          pattern: "^(?:src/|stories/|\\.storybook/|manifest\\.json$)",
+          chapters: [plugin],
+        },
         { pattern: ".*", chapters: [governance] },
       ],
     },
@@ -55,6 +93,8 @@ export default defineConfig(tableRequirements(), {
   check: {
     build: true,
     first: true,
-    lanes: [{ name: "app-ownership", command: "pnpm", args: ["check:app-ownership"] }],
+    lanes: [
+      { name: "app-ownership", command: "pnpm", args: ["check:app-ownership"] },
+    ],
   },
 });
