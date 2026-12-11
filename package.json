@@ -94,7 +94,7 @@
     "@lapis-notes/ui": "0.2.8",
     "@lapis-notes/workspace": "0.4.6",
     "@lapismd/design-core": "0.13.7",
-    "@lapismd/spec-validator": "0.2.1",
+    "@lapismd/spec-validator": "^0.2.2",
     "@lapismd/storybook-addon-visual-delta": "0.1.5",
     "@lezer/common": "1.5.5",
     "@lezer/highlight": "1.2.5",
