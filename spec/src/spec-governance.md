@@ -1,3 +1,10 @@
+For LPB-SPEC-006, a rerun after an already-published version MUST preserve its
+immutable stable tag. It MUST revalidate that tag's merged source, package and
+runtime version, registry metadata and successful exact-source CI. A new GitHub
+release MUST target the current publication source and MUST reject any existing
+tag that resolves elsewhere. API errors other than an absent release remain
+fatal; a rerun MUST NOT move tags or republish existing npm versions.
+
 # Specification governance
 
 Existing dependency version updates and lockfile refreshes MAY omit canonical
