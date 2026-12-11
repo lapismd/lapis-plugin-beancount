@@ -24,7 +24,7 @@ const ok = (body) =>
     headers: { "content-type": "application/json" },
   });
 
-async function fixture() {
+async function fixture({ nativePayload = false } = {}) {
   const root = await mkdtemp(join(tmpdir(), "registry-release-test-"));
   roots.push(root);
   const pkg = await json("package.json");
@@ -52,6 +52,14 @@ async function fixture() {
     join(root, "runtime/app.css"),
     ".plugin { color: inherit }\n",
   );
+  if (nativePayload) {
+    await mkdir(join(root, "runtime/native"));
+    await writeFile(
+      join(root, "runtime/native/ledger.mjs"),
+      "export const ledger = true;\n",
+    );
+    await writeFile(join(root, "runtime/native-bank-providers.json"), "{}\n");
+  }
   for (const { directory } of manifest.lapis.contributes.agentSkills) {
     await mkdir(join(root, directory), { recursive: true });
     const path = join(directory, "SKILL.md");
@@ -158,6 +166,18 @@ test("archive reproduction is byte-identical and contains exactly its sorted sig
   expect(
     await readFile(join(f.root, ".release/registry", f.request.assetName)),
   ).toEqual(f.bytes);
+});
+
+test("native payload directories retain the signed order beside provider metadata", async () => {
+  const f = await fixture({ nativePayload: true });
+  const files = parsePluginBundle(f.bytes);
+  const envelope = JSON.parse(files.get("release.signed.json"));
+  expect(files.has("native/ledger.mjs")).toBe(true);
+  expect(files.has("native-bank-providers.json")).toBe(true);
+  expect([...files.keys()]).toEqual([
+    "release.signed.json",
+    ...envelope.signed.files.map((file) => file.path),
+  ]);
 });
 
 test("production refuses keys outside the pinned release trust root", async () => {
