@@ -1,5 +1,11 @@
 # @lapis-notes/lapis-plugin-beancount
 
+## 0.2.1
+
+### Patch Changes
+
+- 5d095cd: Build signed plugin archives in the globally sorted manifest order so native runtime files and provider metadata verify and install together.
+
 ## 0.2.0
 
 ### Minor Changes

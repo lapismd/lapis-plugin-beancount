@@ -1,6 +1,6 @@
 {
   "name": "@lapis-notes/lapis-plugin-beancount",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Beancount Studio workspace for Lapis Notes",
   "license": "GPL-2.0-only",
   "type": "module",
