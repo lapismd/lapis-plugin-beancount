@@ -1,3 +1,8 @@
+For LPB-SPEC-004, Pages MUST give every workflow attempt its own artifact name
+and wait for that artifact to appear in the exact run/source listing before
+deployment. Ambiguous, expired or mismatched artifacts MUST fail closed;
+visibility polling MUST have a finite budget.
+
 For LPB-SPEC-006, a rerun after an already-published version MUST preserve its
 immutable stable tag. It MUST revalidate that tag's merged source, package and
 runtime version, registry metadata and successful exact-source CI. A new GitHub
